@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grupo Hervilha · DRE Enterprise v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=DM+Mono:ital,wght@0,400;0,500;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0c0c0d;--paper:#f5f2eb;--cream:#ede9df;--warm:#e5dfd3;
+  --border:#c8c0b0;--border2:#ddd7cb;
+  --gold:#9a7c3a;--gold-l:#c4a55a;--gold-p:rgba(154,124,58,.08);
+  --green:#2d6a4a;--green-l:#3d8a60;--green-p:rgba(45,106,74,.07);
+  --red:#8b2e2e;--red-l:#b84040;--red-p:rgba(139,46,46,.07);
+  --blue:#1e4a7a;--blue-l:#2e6aaa;--blue-p:rgba(30,74,122,.07);
+  --orange:#8a4a1a;--orange-p:rgba(138,74,26,.07);--orange-l:#c47a3a;
+  --text:#1a1815;--t2:#5a5650;--t3:#8a857e;--t4:#b5b0a8;
+  --sw:224px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--paper);color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sb{width:var(--sw);background:var(--ink);min-height:100vh;position:fixed;left:0;top:0;bottom:0;display:flex;flex-direction:column;z-index:100;overflow-y:auto}
+.sb-logo{padding:26px 20px 20px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo-main{font-family:'Cormorant Garamond',serif;font-size:18px;color:#e8e0d0;font-style:italic}
+.sb-logo-main em{color:#c4a55a;font-style:normal}
+.sb-logo-sub{font-size:8px;color:rgba(255,255,255,.2);font-family:'DM Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;margin-top:4px}
+.sb-group{padding:13px 20px 3px;font-size:7.5px;font-family:'DM Mono',monospace;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.17)}
+.sb-item{display:flex;align-items:center;gap:8px;padding:8px 20px;cursor:pointer;color:rgba(255,255,255,.36);font-size:11px;transition:all .12s;border-left:2px solid transparent}
+.sb-item:hover{color:rgba(255,255,255,.62);background:rgba(255,255,255,.04)}
+.sb-item.on{color:#c4a55a;border-left-color:#c4a55a;background:rgba(196,165,90,.06)}
+.dot{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.7;flex-shrink:0}
+.dot.b{color:#4a8fc4!important}.dot.g{color:#4caa6e!important}.dot.r{color:#c45f5f!important}.dot.o{color:#c4a55a!important}
+.sb-bottom{padding:13px 20px;border-top:1px solid rgba(255,255,255,.07);font-size:8px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.15);line-height:1.8;margin-top:auto}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column}
+.topbar{background:white;border-bottom:1px solid var(--border2);padding:0 38px;height:52px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:50}
+.tb-t{font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--t2)}
+.tb-t span{color:var(--gold);font-style:italic}
+.tb-r{display:flex;align-items:center;gap:12px}
+.chip{background:var(--gold-p);border:1px solid rgba(154,124,58,.28);color:var(--gold);font-size:8px;font-family:'DM Mono',monospace;padding:3px 9px;letter-spacing:1.2px;text-transform:uppercase}
+.chip.est{background:var(--orange-p);border-color:rgba(138,74,26,.3);color:var(--orange-l)}
+.dt{font-size:9px;color:var(--t3);font-family:'DM Mono',monospace}
+
+/* CONTENT */
+.content{padding:30px 38px 52px}
+.page{display:none}.page.on{display:block}
+
+/* PAGE HEADER */
+.ph{margin-bottom:22px;padding-bottom:16px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:flex-end}
+.ph h1{font-family:'Cormorant Garamond',serif;font-size:26px;font-weight:600;letter-spacing:-.3px;line-height:1}
+.ph h1 em{color:var(--gold);font-style:italic}
+.ph-sub{font-size:10px;color:var(--t3);margin-top:4px;font-family:'DM Mono',monospace}
+.ph-v{text-align:right}
+.ph-num{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:600}
+.ph-s{font-size:9px;font-family:'DM Mono',monospace;color:var(--t3);margin-top:2px}
+
+/* SOURCE LEGEND */
+.src-legend{display:flex;align-items:center;gap:16px;margin-bottom:14px;padding:8px 14px;background:white;border:1px solid var(--border2);font-size:9.5px;font-family:'DM Mono',monospace}
+.src-item{display:flex;align-items:center;gap:6px;color:var(--t2)}
+.src-dot{width:8px;height:8px;border-radius:1px;flex-shrink:0}
+.src-dot.real{background:var(--green)}
+.src-dot.est{background:var(--orange-l)}
+.src-dot.miss{background:var(--t4)}
+
+/* KPI strip */
+.ks{display:grid;gap:1px;background:var(--border2);border:1px solid var(--border);margin-bottom:18px}
+.ks4{grid-template-columns:repeat(4,1fr)}.ks5{grid-template-columns:repeat(5,1fr)}.ks3{grid-template-columns:repeat(3,1fr)}
+.kc{background:white;padding:13px 15px}
+.kc-l{font-size:7.5px;font-family:'DM Mono',monospace;color:var(--t4);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:5px}
+.kc-v{font-family:'Cormorant Garamond',serif;font-size:19px;font-weight:600;line-height:1}
+.kc-s{font-size:9px;color:var(--t3);margin-top:3px;font-family:'DM Mono',monospace}
+.pos{color:var(--green)!important}.neg{color:var(--red)!important}.gc{color:var(--gold)!important}.bc{color:var(--blue-l)!important}.oc{color:var(--orange-l)!important}
+
+/* DRE wrapper */
+.dw{background:white;border:1px solid var(--border);margin-bottom:14px;overflow:auto}
+.dw-hd{background:var(--ink);padding:9px 16px;display:flex;justify-content:space-between;align-items:center}
+.dw-title{font-family:'Cormorant Garamond',serif;font-size:13.5px;color:#e8e0d0;font-style:italic}
+.dw-sub{font-size:8px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.25)}
+
+/* DRE table – 2026 has month columns */
+table.dre{width:100%;border-collapse:collapse}
+table.dre th{background:var(--cream);padding:7px 11px;font-size:8px;font-family:'DM Mono',monospace;color:var(--t3);letter-spacing:.7px;text-transform:uppercase;text-align:right;border-bottom:1px solid var(--border);white-space:nowrap}
+table.dre th:first-child{text-align:left;min-width:240px}
+table.dre th.real-col{color:var(--green);background:#f0f6f2}
+table.dre th.est-col{color:var(--orange-l);background:#faf4ec}
+table.dre th.tot-col{color:var(--gold);background:var(--cream)}
+table.dre td{padding:6px 11px;font-size:10.5px;font-family:'DM Mono',monospace;color:var(--t2);text-align:right;border-bottom:1px solid rgba(0,0,0,.032);white-space:nowrap}
+table.dre td:first-child{text-align:left;color:var(--text);font-family:'DM Sans',sans-serif;font-size:11px}
+/* real cells */
+td.real{background:rgba(45,106,74,.04);color:var(--green)!important;font-weight:500}
+td.est{background:rgba(138,74,26,.04);color:var(--t2)}
+td.miss{color:var(--t4)!important;font-style:italic}
+td.tot{background:var(--gold-p);color:var(--gold)!important;font-weight:600}
+/* Row variants */
+tr.gh td{background:var(--ink);color:#c4a55a!important;font-size:7.5px!important;font-family:'DM Mono',monospace!important;letter-spacing:1.5px;text-transform:uppercase;padding:5px 11px!important;border:none}
+tr.sec td{background:var(--cream);font-weight:600;color:var(--text)!important;font-family:'DM Sans',sans-serif!important;font-size:11.5px!important;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+tr.sub td:first-child{padding-left:28px!important;color:var(--t2)!important;font-size:10px!important}
+tr.sub2 td:first-child{padding-left:42px!important;color:var(--t3)!important;font-size:9.5px!important}
+tr.st td{background:rgba(0,0,0,.02);font-weight:500}
+tr.rg td{background:var(--gold-p);border-top:1.5px solid var(--gold);border-bottom:1.5px solid var(--gold);color:var(--gold)!important;font-weight:600}
+tr.rg.g td{background:var(--green-p);border-color:var(--green);color:var(--green)!important}
+tr.rg.r td{background:var(--red-p);border-color:var(--red);color:var(--red)!important}
+tr.ir td{background:var(--blue-p);border-top:1px dashed rgba(30,74,122,.3);color:var(--blue-l)!important}
+tr.fn-green td{background:var(--green);color:white!important;font-weight:700;font-size:11.5px!important}
+tr.fn-red td{background:var(--red);color:white!important;font-weight:700;font-size:11.5px!important}
+tr.fn-gold td{background:var(--gold);color:white!important;font-weight:700;font-size:11.5px!important}
+tr.fn-orange td{background:var(--orange);color:white!important;font-weight:700;font-size:11.5px!important}
+tr.hv:hover td{background:rgba(154,124,58,.03)!important}
+
+/* Scenario bar */
+.sc-bar{display:flex;align-items:center;gap:6px;margin-bottom:18px;padding:9px 12px;background:white;border:1px solid var(--border2)}
+.sc-lbl{font-size:8.5px;font-family:'DM Mono',monospace;color:var(--t3);letter-spacing:.8px;text-transform:uppercase;margin-right:5px}
+.sc-btn{padding:5px 13px;font-size:10px;font-family:'DM Mono',monospace;border:1px solid var(--border);background:var(--paper);color:var(--t2);cursor:pointer;transition:all .1s}
+.sc-btn:hover{border-color:var(--gold);color:var(--gold)}
+.sc-btn.on{background:var(--ink);color:#c4a55a;border-color:var(--ink)}
+.sc-sep{width:1px;height:16px;background:var(--border2);margin:0 2px}
+.sc-rst{margin-left:auto;padding:4px 11px;font-size:9px;font-family:'DM Mono',monospace;border:1px solid var(--border);background:transparent;color:var(--t3);cursor:pointer}
+.sc-rst:hover{border-color:var(--red-l);color:var(--red-l)}
+
+/* Alerts */
+.al{border-left:3px solid var(--gold);background:var(--gold-p);padding:10px 14px;font-size:11px;color:var(--t2);line-height:1.65;margin-bottom:12px}
+.al strong{color:var(--text)}.al.g{border-left-color:var(--green);background:var(--green-p)}.al.r{border-left-color:var(--red);background:var(--red-p)}.al.b{border-left-color:var(--blue-l);background:var(--blue-p)}.al.o{border-left-color:var(--orange-l);background:var(--orange-p)}
+
+/* Section divider */
+.sdiv{display:flex;align-items:center;gap:11px;margin:22px 0 13px;font-size:8px;font-family:'DM Mono',monospace;letter-spacing:1.8px;text-transform:uppercase;color:var(--t3)}
+.sdiv::before{content:'';width:18px;height:1px;background:var(--border2)}
+.sdiv::after{content:'';flex:1;height:1px;background:var(--border2)}
+
+/* Grid */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* Bar chart */
+.br-row{display:flex;align-items:center;gap:9px;margin-bottom:7px}
+.br-lbl{width:60px;font-size:9px;font-family:'DM Mono',monospace;color:var(--t2);flex-shrink:0;text-align:right}
+.br-trk{flex:1;height:18px;background:var(--warm);border-radius:1px;overflow:hidden;position:relative}
+.br-fill{height:100%;display:flex;align-items:center;padding:0 7px;font-size:8.5px;font-family:'DM Mono',monospace;color:white;font-weight:500;min-width:4px;border-radius:1px}
+.br-val{width:80px;text-align:right;font-size:9px;font-family:'DM Mono',monospace}
+
+/* Fn note */
+.fn{font-size:9px;color:var(--t3);font-family:'DM Mono',monospace;margin-top:6px;line-height:1.6}
+
+/* Sim */
+.sim-cards{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px}
+.sim-card{background:white;border:1px solid var(--border);padding:16px}
+.sim-hd{font-size:8.5px;font-family:'DM Mono',monospace;color:var(--gold);letter-spacing:.8px;text-transform:uppercase;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between}
+.sim-hd span{color:var(--t3);font-size:8px}
+.sl-r{margin-bottom:11px}
+.sl-t{display:flex;justify-content:space-between;margin-bottom:3px}
+.sl-n{font-size:10.5px;color:var(--text)}.sl-v{font-size:10.5px;font-family:'DM Mono',monospace;color:var(--gold);font-weight:500}
+input[type=range]{width:100%;height:3px;background:var(--warm);outline:none;border-radius:2px;-webkit-appearance:none;cursor:pointer}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);cursor:pointer;border:2px solid white;box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.sim-out{background:var(--ink);display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background-color:rgba(255,255,255,.05)}
+.sk{background:var(--ink);padding:13px 16px}
+.sk-l{font-size:7px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.2);letter-spacing:1.4px;text-transform:uppercase;margin-bottom:4px}
+.sk-v{font-family:'Cormorant Garamond',serif;font-size:21px;color:#e8e0d0;font-weight:600}
+.sk-v.pos{color:#5dba85}.sk-v.neg{color:#d97070}.sk-v.gold{color:#c4a55a}
+.sk-s{font-size:8px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.25);margin-top:2px}
+
+/* Diag */
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:18px}
+.dc{background:white;border:1px solid var(--border);padding:16px}
+.dc.tg{border-top:3px solid var(--gold)}.dc.tr{border-top:3px solid var(--red)}.dc.tg2{border-top:3px solid var(--green)}.dc.tb{border-top:3px solid var(--blue-l)}
+.dc-t{font-family:'Cormorant Garamond',serif;font-size:14.5px;font-weight:600;margin-bottom:6px}
+.dc-b{font-size:11px;color:var(--t2);line-height:1.6}
+
+/* Val */
+.vw{background:white;border:1px solid var(--border);overflow:auto;margin-bottom:14px}
+table.val{width:100%;border-collapse:collapse}
+table.val th{background:var(--ink);color:rgba(255,255,255,.38);font-size:8px;font-family:'DM Mono',monospace;letter-spacing:.7px;text-transform:uppercase;padding:7px 12px;text-align:right}
+table.val th:first-child{text-align:left}
+table.val td{padding:7px 12px;font-size:10.5px;font-family:'DM Mono',monospace;color:var(--t2);text-align:right;border-bottom:1px solid var(--border2)}
+table.val td:first-child{text-align:left;color:var(--text);font-family:'DM Sans',sans-serif;font-size:11px}
+table.val tr.hl td{background:var(--gold-p);color:var(--gold)!important;font-weight:600}
+
+/* tag inline */
+.tag{display:inline-block;font-size:7.5px;padding:1px 5px;font-family:'DM Mono',monospace;letter-spacing:.4px;vertical-align:middle;margin-left:3px}
+.tg-r{background:var(--red-p);color:var(--red-l);border:1px solid rgba(139,46,46,.2)}
+.tg-b{background:var(--blue-p);color:var(--blue-l);border:1px solid rgba(30,74,122,.2)}
+.tg-o{background:var(--orange-p);color:var(--orange-l);border:1px solid rgba(138,74,26,.2)}
+
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:var(--paper)}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-main">Grupo <em>Hervilha</em></div>
+    <div class="sb-logo-sub">Enterprise DRE · v3</div>
+  </div>
+  <nav>
+    <div class="sb-group">Visão Geral</div>
+    <div class="sb-item on" onclick="nav('overview',this)"><div class="dot o"></div>Consolidado 2025</div>
+
+    <div class="sb-group">DRE 2025</div>
+    <div class="sb-item" onclick="nav('jk25',this)"><div class="dot b"></div>Timo JK</div>
+    <div class="sb-item" onclick="nav('c25',this)"><div class="dot g"></div>Timo Centrale</div>
+    <div class="sb-item" onclick="nav('ec25',this)"><div class="dot r"></div>El Carbon JK</div>
+    <div class="sb-item" onclick="nav('grp25',this)"><div class="dot o"></div>Grupo Consolidado</div>
+
+    <div class="sb-group">DRE 2026 — Jan a Abr</div>
+    <div class="sb-item" onclick="nav('jk26',this)"><div class="dot b"></div>Timo JK 2026</div>
+    <div class="sb-item" onclick="nav('c26',this)"><div class="dot g"></div>Timo Centrale 2026</div>
+    <div class="sb-item" onclick="nav('ec26',this)"><div class="dot r"></div>El Carbon JK 2026</div>
+    <div class="sb-item" onclick="nav('grp26',this)"><div class="dot o"></div>Grupo Consolidado 2026</div>
+
+    <div class="sb-group">Análise & Decisão</div>
+    <div class="sb-item" onclick="nav('sim',this)"><div class="dot"></div>Simulador</div>
+    <div class="sb-item" onclick="nav('diag',this)"><div class="dot"></div>Diagnóstico</div>
+    <div class="sb-item" onclick="nav('val',this)"><div class="dot"></div>Valuation</div>
+  </nav>
+  <div class="sb-bottom">
+    Balancetes: Jan/25–Abr/26<br>
+    Centrale 2026: estimativa<br>
+    Renan Santana de Sousa<br>
+    CRC SP 1SP350742/O-9<br>
+    Regime: Lucro Presumido
+  </div>
+</div>
+
+<div class="main">
+<div class="topbar">
+  <div class="tb-t">Grupo <span>Hervilha</span> · Dashboard Financeiro Enterprise</div>
+  <div class="tb-r">
+    <div class="dt">Dados reais até Abr/2026</div>
+    <div class="chip">Confidencial · DD</div>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ═══ OVERVIEW ═══ -->
+<div class="page on" id="page-overview">
+  <div class="ph">
+    <div><h1>Consolidado <em>2025</em></h1><div class="ph-sub">3 operações · Lucro Presumido · 38 balancetes revalidados · Jan–Dez 2025</div></div>
+  </div>
+  <div class="ks ks5">
+    <div class="kc"><div class="kc-l">Fat. Bruto Grupo 2025</div><div class="kc-v gc">~R$ 19,6M</div><div class="kc-s">3 operações somadas</div></div>
+    <div class="kc"><div class="kc-l">Resultado Líquido Grupo</div><div class="kc-v pos">+R$ 620K</div><div class="kc-s">Margem 3,7% s/ fat. bruto</div></div>
+    <div class="kc"><div class="kc-l">Timo JK</div><div class="kc-v bc">+R$ 520K</div><div class="kc-s">Motor · 10/12 meses ✓ · 5,1%</div></div>
+    <div class="kc"><div class="kc-l">Timo Centrale</div><div class="kc-v pos">+R$ 213K</div><div class="kc-s">Melhor margem 9,2%</div></div>
+    <div class="kc"><div class="kc-l">El Carbon JK</div><div class="kc-v neg">−R$ 112K</div><div class="kc-s">Margem −2,7% · 7/12 meses ✗</div></div>
+  </div>
+  <div class="al b"><strong>Regime: Lucro Presumido (confirmado balancete Dez/25).</strong> PIS, COFINS e ICMS lançados separadamente como deduções. IRPJ e CSLL provisionados como despesa não operacional (conta 4.3.1). Passivo acumulado IRPJ+CSLL no Timo JK em Dez/25: R$ 28.717. Receitas Financeiras: R$ 0,12 acumulado — irrelevante, removido das DREs.</div>
+  <div class="al r"><strong>Honorários Advocatícios (conta 4.2.2.04.000022 — Timo JK): R$ 143.405 acumulado até Dez/25.</strong> R$ 45.143 em Dez/25 isoladamente. Projeção anual: R$ 540–620K. Benchmark: 0,5–1% do faturamento. Sem essa linha o resultado do JK seria +R$ 1,06–1,14M. <strong>Condição pré-entrada: disclosure completo dos processos.</strong></div>
+  <div class="sdiv">2026 — Jan a Abr (Alerta de Performance)</div>
+  <div class="ks ks4">
+    <div class="kc"><div class="kc-l">Timo JK Jan–Abr/26</div><div class="kc-v neg">−R$ 161K</div><div class="kc-s">Fat. R$ 3,18M · Mar recorde R$ 1,005M</div></div>
+    <div class="kc"><div class="kc-l">Timo Centrale Jan–Abr/26</div><div class="kc-v oc">~+R$ 152K</div><div class="kc-s">Estimativa — sem balancetes 2026</div></div>
+    <div class="kc"><div class="kc-l">El Carbon Jan–Abr/26</div><div class="kc-v neg">−R$ 76K</div><div class="kc-s">Fat. R$ 1,38M · Mar positivo</div></div>
+    <div class="kc"><div class="kc-l">Grupo Est. Jan–Abr/26</div><div class="kc-v neg">~−R$ 85K</div><div class="kc-s">JK + EC reais + Centrale est.</div></div>
+  </div>
+</div>
+
+<!-- ═══ DRE JK 2025 ═══ -->
+<div class="page" id="page-jk25">
+  <div class="ph">
+    <div><h1>Timo JK · <em>DRE 2025</em></h1><div class="ph-sub">CNPJ 31.845.131/0001-01 · Lucro Presumido · Jan–Dez 2025 · Dez/25 confirmado pelo balancete</div></div>
+    <div class="ph-v"><div class="ph-num pos">+R$ 519.564</div><div class="ph-s">Resultado Líquido 2025</div></div>
+  </div>
+  <div class="sc-bar">
+    <div class="sc-lbl">Cenário:</div>
+    <button class="sc-btn on" onclick="sc('jk25','real',this)">Real 2025</button>
+    <button class="sc-btn" onclick="sc('jk25','otimista',this)">Otimista +15%</button>
+    <button class="sc-btn" onclick="sc('jk25','conservador',this)">Conservador −10%</button>
+    <button class="sc-btn" onclick="sc('jk25','semhon',this)">Sem Honorários Adv.</button>
+    <div class="sc-sep"></div>
+    <button class="sc-btn" onclick="sc('jk25','custom',this)">Customizado</button>
+    <button class="sc-rst" onclick="rst('jk25')">↺ Resetar</button>
+  </div>
+  <div class="ks ks5">
+    <div class="kc"><div class="kc-l">Fat. Bruto</div><div class="kc-v gc" id="jk25-k-fat">~R$ 10,2M</div><div class="kc-s">~R$ 851K/mês médio</div></div>
+    <div class="kc"><div class="kc-l">Deduções Tribut.</div><div class="kc-v" id="jk25-k-ded" style="color:var(--t2)">~R$ 1,302M</div><div class="kc-s">ICMS+PIS+COFINS+Devol.</div></div>
+    <div class="kc"><div class="kc-l">EBITDA</div><div class="kc-v bc" id="jk25-k-ebitda">~R$ 939K</div><div class="kc-s">Antes desp. fin. e IR</div></div>
+    <div class="kc"><div class="kc-l">IRPJ + CSLL</div><div class="kc-v neg" id="jk25-k-ir">~R$ 72K</div><div class="kc-s">Passivo acum. R$ 28.717</div></div>
+    <div class="kc"><div class="kc-l">Resultado Líquido</div><div class="kc-v pos" id="jk25-k-res">+R$ 519.564</div><div class="kc-s" id="jk25-k-mg">Margem 5,1%</div></div>
+  </div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">Timo JK · DRE Exercício 2025 — Detalhada</div><div class="dw-sub">CNPJ 31.845.131/0001-01 · Lucro Presumido · Balancetes Originais · Dez/25 confirmado</div></div>
+    <table class="dre" id="dre-jk25">
+      <thead><tr><th>Linha DRE</th><th>Valor Anual</th><th>% Fat.</th><th style="color:var(--gold)">Projeção</th><th style="color:var(--gold)">% Proj.</th><th>Δ Valor</th><th>Δ %</th></tr></thead>
+      <tbody>
+        <tr class="gh"><td colspan="7">I — RECEITA BRUTA</td></tr>
+        <tr class="sec hv"><td>(+) Faturamento Bruto de Vendas</td><td>10.200.000</td><td>100,0%</td><td contenteditable class="ed" id="jk25-fat">10.200.000</td><td id="jk25-fat-p">100,0%</td><td id="jk25-fat-d">—</td><td id="jk25-fat-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Devoluções e Cancelamentos</td><td>180.000</td><td>1,8%</td><td contenteditable class="ed" id="jk25-dev">180.000</td><td id="jk25-dev-p">1,8%</td><td id="jk25-dev-d">—</td><td id="jk25-dev-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) ICMS sobre Vendas</td><td>337.000</td><td>3,3%</td><td contenteditable class="ed" id="jk25-icms">337.000</td><td id="jk25-icms-p">3,3%</td><td id="jk25-icms-d">—</td><td id="jk25-icms-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) COFINS sobre Vendas</td><td>645.000</td><td>6,3%</td><td contenteditable class="ed" id="jk25-cofins">645.000</td><td id="jk25-cofins-p">6,3%</td><td id="jk25-cofins-d">—</td><td id="jk25-cofins-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) PIS sobre Vendas</td><td>140.000</td><td>1,4%</td><td contenteditable class="ed" id="jk25-pis">140.000</td><td id="jk25-pis-p">1,4%</td><td id="jk25-pis-d">—</td><td id="jk25-pis-dp">—</td></tr>
+        <tr class="rg hv"><td>= Receita Líquida</td><td>8.898.000</td><td>87,2%</td><td id="jk25-rl">8.898.000</td><td id="jk25-rl-p">87,2%</td><td id="jk25-rl-d">—</td><td id="jk25-rl-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">II — CUSTOS</td></tr>
+        <tr class="sub hv"><td>(–) CMV — Custo Mercadorias Vendidas</td><td>2.462.000</td><td>24,1%</td><td contenteditable class="ed" id="jk25-cmv">2.462.000</td><td id="jk25-cmv-p">24,1%</td><td id="jk25-cmv-d">—</td><td id="jk25-cmv-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Depreciação</td><td>1.710</td><td>0,0%</td><td contenteditable class="ed" id="jk25-dep">1.710</td><td id="jk25-dep-p">0,0%</td><td id="jk25-dep-d">—</td><td id="jk25-dep-dp">—</td></tr>
+        <tr class="rg hv"><td>= Lucro Bruto</td><td>6.434.290</td><td>63,1%</td><td id="jk25-lb">6.434.290</td><td id="jk25-lb-p">63,1%</td><td id="jk25-lb-d">—</td><td id="jk25-lb-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">III — DESPESAS COM PESSOAL</td></tr>
+        <tr class="sub hv"><td>(–) Salários e Ordenados</td><td>767.000</td><td>7,5%</td><td contenteditable class="ed" id="jk25-sal">767.000</td><td id="jk25-sal-p">7,5%</td><td id="jk25-sal-d">—</td><td id="jk25-sal-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) 13º Salário e Férias</td><td>382.000</td><td>3,7%</td><td contenteditable class="ed" id="jk25-13f">382.000</td><td id="jk25-13f-p">3,7%</td><td id="jk25-13f-d">—</td><td id="jk25-13f-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) INSS Patronal + Terceiros</td><td>371.000</td><td>3,6%</td><td contenteditable class="ed" id="jk25-inss">371.000</td><td id="jk25-inss-p">3,6%</td><td id="jk25-inss-d">—</td><td id="jk25-inss-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) FGTS</td><td>111.000</td><td>1,1%</td><td contenteditable class="ed" id="jk25-fgts">111.000</td><td id="jk25-fgts-p">1,1%</td><td id="jk25-fgts-d">—</td><td id="jk25-fgts-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Gorjeta</td><td>711.000</td><td>7,0%</td><td contenteditable class="ed" id="jk25-gor">711.000</td><td id="jk25-gor-p">7,0%</td><td id="jk25-gor-d">—</td><td id="jk25-gor-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Serviços Prestados (terceirizados)</td><td>416.000</td><td>4,1%</td><td contenteditable class="ed" id="jk25-svc">416.000</td><td id="jk25-svc-p">4,1%</td><td id="jk25-svc-d">—</td><td id="jk25-svc-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Demais (VT, Uniforme, Prêmio, Assist. Médica)</td><td>282.000</td><td>2,8%</td><td contenteditable class="ed" id="jk25-dem">282.000</td><td id="jk25-dem-p">2,8%</td><td id="jk25-dem-d">—</td><td id="jk25-dem-dp">—</td></tr>
+        <tr class="st hv"><td>= Subtotal Pessoal</td><td>3.040.000</td><td>29,8%</td><td id="jk25-pess">3.040.000</td><td id="jk25-pess-p">29,8%</td><td id="jk25-pess-d">—</td><td id="jk25-pess-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">IV — DESPESAS ADMINISTRATIVAS E COMERCIAIS</td></tr>
+        <tr class="sub hv"><td>(–) Honorários Advocatícios <span class="tag tg-r">⚠ ANOMALIA · 5,3% fat.</span></td><td class="neg">543.000</td><td class="neg">5,3%</td><td contenteditable class="ed" id="jk25-hon">543.000</td><td id="jk25-hon-p" class="neg">5,3%</td><td id="jk25-hon-d">—</td><td id="jk25-hon-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Aluguel e Condomínio</td><td>400.000</td><td>3,9%</td><td contenteditable class="ed" id="jk25-alug">400.000</td><td id="jk25-alug-p">3,9%</td><td id="jk25-alug-d">—</td><td id="jk25-alug-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Serviços de Terceiros</td><td>958.000</td><td>9,4%</td><td contenteditable class="ed" id="jk25-st">958.000</td><td id="jk25-st-p">9,4%</td><td id="jk25-st-d">—</td><td id="jk25-st-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Consultoria e Assessoria</td><td>166.000</td><td>1,6%</td><td contenteditable class="ed" id="jk25-cons">166.000</td><td id="jk25-cons-p">1,6%</td><td id="jk25-cons-d">—</td><td id="jk25-cons-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Material Higiene e Limpeza</td><td>135.000</td><td>1,3%</td><td contenteditable class="ed" id="jk25-mhl">135.000</td><td id="jk25-mhl-p">1,3%</td><td id="jk25-mhl-d">—</td><td id="jk25-mhl-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Máquinas, Equip. e Locações</td><td>100.000</td><td>1,0%</td><td contenteditable class="ed" id="jk25-maq">100.000</td><td id="jk25-maq-p">1,0%</td><td id="jk25-maq-d">—</td><td id="jk25-maq-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Assessoria Contábil e Sistemas</td><td>63.000</td><td>0,6%</td><td contenteditable class="ed" id="jk25-cnt">63.000</td><td id="jk25-cnt-p">0,6%</td><td id="jk25-cnt-d">—</td><td id="jk25-cnt-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Demais Adm. (Brindes, Utensílios, Fretes, Prop.)</td><td>90.000</td><td>0,9%</td><td contenteditable class="ed" id="jk25-out">90.000</td><td id="jk25-out-p">0,9%</td><td id="jk25-out-d">—</td><td id="jk25-out-dp">—</td></tr>
+        <tr class="st hv"><td>= Subtotal Adm./Comercial</td><td>2.455.000</td><td>24,1%</td><td id="jk25-adm">2.455.000</td><td id="jk25-adm-p">24,1%</td><td id="jk25-adm-d">—</td><td id="jk25-adm-dp">—</td></tr>
+        <tr class="rg hv"><td>= EBITDA</td><td>939.290</td><td>9,2%</td><td id="jk25-ebitda">939.290</td><td id="jk25-ebitda-p">9,2%</td><td id="jk25-ebitda-d">—</td><td id="jk25-ebitda-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">V — RESULTADO FINANCEIRO</td></tr>
+        <tr class="sub hv"><td>(–) Taxa Adm. Vendas (maquininha)</td><td>247.000</td><td>2,4%</td><td contenteditable class="ed" id="jk25-taxadm">247.000</td><td id="jk25-taxadm-p">2,4%</td><td id="jk25-taxadm-d">—</td><td id="jk25-taxadm-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Descontos Financeiros Concedidos</td><td>83.000</td><td>0,8%</td><td contenteditable class="ed" id="jk25-desc">83.000</td><td id="jk25-desc-p">0,8%</td><td id="jk25-desc-d">—</td><td id="jk25-desc-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Tarifas Bancárias</td><td>11.000</td><td>0,1%</td><td contenteditable class="ed" id="jk25-tar">11.000</td><td id="jk25-tar-p">0,1%</td><td id="jk25-tar-d">—</td><td id="jk25-tar-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Juros Passivos</td><td>7.000</td><td>0,1%</td><td contenteditable class="ed" id="jk25-jur">7.000</td><td id="jk25-jur-p">0,1%</td><td id="jk25-jur-d">—</td><td id="jk25-jur-dp">—</td></tr>
+        <tr class="rg hv"><td>= LAIR — Lucro Antes do Imposto de Renda</td><td>591.290</td><td>5,8%</td><td id="jk25-lair">591.290</td><td id="jk25-lair-p">5,8%</td><td id="jk25-lair-d">—</td><td id="jk25-lair-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">VI — IRPJ E CSLL (LUCRO PRESUMIDO)</td></tr>
+        <tr class="ir hv"><td>(–) Provisão IRPJ <span class="tag tg-b">15% s/ base presumida</span></td><td>37.000</td><td>0,4%</td><td contenteditable class="ed" id="jk25-irpj">37.000</td><td id="jk25-irpj-p">0,4%</td><td id="jk25-irpj-d">—</td><td id="jk25-irpj-dp">—</td></tr>
+        <tr class="ir hv"><td>(–) Provisão CSLL <span class="tag tg-b">9% s/ base presumida</span></td><td>34.726</td><td>0,3%</td><td contenteditable class="ed" id="jk25-csll">34.726</td><td id="jk25-csll-p">0,3%</td><td id="jk25-csll-d">—</td><td id="jk25-csll-dp">—</td></tr>
+        <tr class="sub2"><td colspan="7" style="color:var(--t3);font-family:'DM Mono',monospace;font-size:9px">Passivo acumulado no balanço Dez/25: IRPJ R$ 18.882 + CSLL R$ 9.835 = R$ 28.717 a recolher</td></tr>
+        <tr class="gh"><td colspan="7">VII — RESULTADO FINAL</td></tr>
+        <tr class="fn-green" id="jk25-res-row">
+          <td>= RESULTADO LÍQUIDO DO EXERCÍCIO 2025</td><td>519.564</td><td>5,1%</td>
+          <td id="jk25-res">519.564</td><td id="jk25-res-p">5,1%</td><td id="jk25-res-d">—</td><td id="jk25-res-dp">—</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ DRE CENTRALE 2025 ═══ -->
+<div class="page" id="page-c25">
+  <div class="ph">
+    <div><h1>Timo Centrale · <em>DRE 2025</em></h1><div class="ph-sub">CNPJ 36.195.633/0001-40 · Lucro Presumido · Acumulado do balancete Dez/25</div></div>
+    <div class="ph-v"><div class="ph-num pos">+R$ 212.918</div><div class="ph-s">Melhor margem do grupo: 9,2%</div></div>
+  </div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">Timo Centrale · DRE Exercício 2025</div><div class="dw-sub">CNPJ 36.195.633/0001-40 · Lucro Presumido · Fonte: campo "Resultado do Exercício" balancete Dez/25</div></div>
+    <table class="dre">
+      <thead><tr><th>Linha DRE</th><th>Valor Anual</th><th>% Fat.</th><th style="color:var(--gold)">Projeção</th><th style="color:var(--gold)">% Proj.</th><th>Δ Valor</th><th>Δ %</th></tr></thead>
+      <tbody>
+        <tr class="gh"><td colspan="7">I — RECEITA BRUTA</td></tr>
+        <tr class="sec hv"><td>(+) Receita Bruta de Vendas</td><td>2.316.343</td><td>100,0%</td><td contenteditable class="ed" id="c25-fat">2.316.343</td><td id="c25-fat-p">100,0%</td><td id="c25-fat-d">—</td><td id="c25-fat-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Deduções Tribut. (ICMS+PIS+COFINS)</td><td>260.474</td><td>11,2%</td><td contenteditable class="ed" id="c25-ded">260.474</td><td id="c25-ded-p">11,2%</td><td id="c25-ded-d">—</td><td id="c25-ded-dp">—</td></tr>
+        <tr class="rg hv"><td>= Receita Líquida</td><td>2.055.869</td><td>88,8%</td><td id="c25-rl">2.055.869</td><td id="c25-rl-p">88,8%</td><td id="c25-rl-d">—</td><td id="c25-rl-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">II — CUSTOS</td></tr>
+        <tr class="sub hv"><td>(–) CMV — Custo Mercadorias Vendidas</td><td>472.966</td><td>20,4%</td><td contenteditable class="ed" id="c25-cmv">472.966</td><td id="c25-cmv-p">20,4%</td><td id="c25-cmv-d">—</td><td id="c25-cmv-dp">—</td></tr>
+        <tr class="rg hv"><td>= Lucro Bruto</td><td>1.582.903</td><td>68,3%</td><td id="c25-lb">1.582.903</td><td id="c25-lb-p">68,3%</td><td id="c25-lb-d">—</td><td id="c25-lb-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">III — DESPESAS OPERACIONAIS</td></tr>
+        <tr class="sub hv"><td>(–) Despesas com Pessoal (CMO)</td><td>614.000</td><td>26,5%</td><td contenteditable class="ed" id="c25-cmo">614.000</td><td id="c25-cmo-p">26,5%</td><td id="c25-cmo-d">—</td><td id="c25-cmo-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Despesas Administrativas</td><td>380.000</td><td>16,4%</td><td contenteditable class="ed" id="c25-adm">380.000</td><td id="c25-adm-p">16,4%</td><td id="c25-adm-d">—</td><td id="c25-adm-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Outras Despesas Operacionais</td><td>254.935</td><td>11,0%</td><td contenteditable class="ed" id="c25-out">254.935</td><td id="c25-out-p">11,0%</td><td id="c25-out-d">—</td><td id="c25-out-dp">—</td></tr>
+        <tr class="rg hv"><td>= EBITDA (antes IR)</td><td>333.968</td><td>14,4%</td><td id="c25-ebitda">333.968</td><td id="c25-ebitda-p">14,4%</td><td id="c25-ebitda-d">—</td><td id="c25-ebitda-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">IV — IRPJ E CSLL</td></tr>
+        <tr class="ir hv"><td>(–) IRPJ + CSLL <span class="tag tg-b">Lucro Presumido · Lançado Dez/25</span></td><td>73.485</td><td>3,2%</td><td contenteditable class="ed" id="c25-ir">73.485</td><td id="c25-ir-p">3,2%</td><td id="c25-ir-d">—</td><td id="c25-ir-dp">—</td></tr>
+        <tr class="sub2 hv"><td colspan="7" style="color:var(--t3);font-family:'DM Mono',monospace;font-size:9px">Resultado antes IR: +R$ 286.403 · IR lançado integralmente em Dez/25 · Margem antes IR: 12,4%</td></tr>
+        <tr class="gh"><td colspan="7">V — RESULTADO FINAL</td></tr>
+        <tr class="fn-green"><td>= RESULTADO LÍQUIDO DO EXERCÍCIO 2025</td><td>212.918</td><td>9,2%</td><td id="c25-res">212.918</td><td id="c25-res-p">9,2%</td><td id="c25-res-d">—</td><td id="c25-res-dp">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ DRE EL CARBON 2025 ═══ -->
+<div class="page" id="page-ec25">
+  <div class="ph">
+    <div><h1>El Carbon JK · <em>DRE 2025</em></h1><div class="ph-sub">CNPJ 31.835.048/0001-43 · Lucro Presumido · 12 balancetes completos</div></div>
+    <div class="ph-v"><div class="ph-num neg">−R$ 112.025</div><div class="ph-s">Break-even exige +12% faturamento</div></div>
+  </div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">El Carbon JK · DRE Exercício 2025</div><div class="dw-sub">CNPJ 31.835.048/0001-43 · Lucro Presumido · 12 balancetes originais Sinapse</div></div>
+    <table class="dre">
+      <thead><tr><th>Linha DRE</th><th>Valor Anual</th><th>% Fat.</th><th style="color:var(--gold)">Projeção</th><th style="color:var(--gold)">% Proj.</th><th>Δ Valor</th><th>Δ %</th></tr></thead>
+      <tbody>
+        <tr class="gh"><td colspan="7">I — RECEITA BRUTA</td></tr>
+        <tr class="sec hv"><td>(+) Faturamento Bruto</td><td>4.207.265</td><td>100,0%</td><td contenteditable class="ed" id="ec25-fat">4.207.265</td><td id="ec25-fat-p">100,0%</td><td id="ec25-fat-d">—</td><td id="ec25-fat-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) ICMS sobre Vendas</td><td>95.000</td><td>2,3%</td><td contenteditable class="ed" id="ec25-icms">95.000</td><td id="ec25-icms-p">2,3%</td><td id="ec25-icms-d">—</td><td id="ec25-icms-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) COFINS sobre Vendas</td><td>146.000</td><td>3,5%</td><td contenteditable class="ed" id="ec25-cofins">146.000</td><td id="ec25-cofins-p">3,5%</td><td id="ec25-cofins-d">—</td><td id="ec25-cofins-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) PIS sobre Vendas</td><td>42.071</td><td>1,0%</td><td contenteditable class="ed" id="ec25-pis">42.071</td><td id="ec25-pis-p">1,0%</td><td id="ec25-pis-d">—</td><td id="ec25-pis-dp">—</td></tr>
+        <tr class="rg hv"><td>= Receita Líquida</td><td>3.924.194</td><td>93,3%</td><td id="ec25-rl">3.924.194</td><td id="ec25-rl-p">93,3%</td><td id="ec25-rl-d">—</td><td id="ec25-rl-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">II — CUSTOS</td></tr>
+        <tr class="sub hv"><td>(–) CMV — Custo Mercadorias Vendidas</td><td>1.307.290</td><td>31,1%</td><td contenteditable class="ed" id="ec25-cmv">1.307.290</td><td id="ec25-cmv-p">31,1%</td><td id="ec25-cmv-d">—</td><td id="ec25-cmv-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) CMO — Mão de Obra / Pessoal</td><td>1.537.329</td><td>36,5%</td><td contenteditable class="ed" id="ec25-cmo">1.537.329</td><td id="ec25-cmo-p">36,5%</td><td id="ec25-cmo-d">—</td><td id="ec25-cmo-dp">—</td></tr>
+        <tr class="rg hv"><td>= Lucro Bruto</td><td>1.079.575</td><td>25,7%</td><td id="ec25-lb">1.079.575</td><td id="ec25-lb-p">25,7%</td><td id="ec25-lb-d">—</td><td id="ec25-lb-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">III — CUSTOS FIXOS E OPERACIONAIS</td></tr>
+        <tr class="sub hv"><td>(–) Aluguel <span class="tag tg-r">~R$ 18K/mês</span></td><td>216.000</td><td>5,1%</td><td contenteditable class="ed" id="ec25-alug">216.000</td><td id="ec25-alug-p">5,1%</td><td id="ec25-alug-d">—</td><td id="ec25-alug-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Água + Energia <span class="tag tg-r">~R$ 25K/mês · 7% fat.</span></td><td>298.000</td><td>7,1%</td><td contenteditable class="ed" id="ec25-util">298.000</td><td id="ec25-util-p">7,1%</td><td id="ec25-util-d">—</td><td id="ec25-util-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) IPTU (R$ 16,6K/trimestre)</td><td>66.400</td><td>1,6%</td><td contenteditable class="ed" id="ec25-iptu">66.400</td><td id="ec25-iptu-p">1,6%</td><td id="ec25-iptu-d">—</td><td id="ec25-iptu-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Despesas Adm. e Comerciais</td><td>532.600</td><td>12,7%</td><td contenteditable class="ed" id="ec25-adm">532.600</td><td id="ec25-adm-p">12,7%</td><td id="ec25-adm-d">—</td><td id="ec25-adm-dp">—</td></tr>
+        <tr class="sub hv"><td>(–) Despesas Financeiras</td><td>276.077</td><td>6,6%</td><td contenteditable class="ed" id="ec25-fin">276.077</td><td id="ec25-fin-p">6,6%</td><td id="ec25-fin-d">—</td><td id="ec25-fin-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">IV — IRPJ E CSLL</td></tr>
+        <tr class="ir hv"><td>(–) Provisão IRPJ + CSLL <span class="tag tg-b">Lançado Dez/25</span></td><td>17.048</td><td>0,4%</td><td contenteditable class="ed" id="ec25-ir">17.048</td><td id="ec25-ir-p">0,4%</td><td id="ec25-ir-d">—</td><td id="ec25-ir-dp">—</td></tr>
+        <tr class="gh"><td colspan="7">V — RESULTADO FINAL</td></tr>
+        <tr class="fn-red" id="ec25-res-row"><td>= RESULTADO LÍQUIDO DO EXERCÍCIO 2025</td><td>-112.025</td><td>-2,7%</td><td id="ec25-res">-112.025</td><td id="ec25-res-p">-2,7%</td><td id="ec25-res-d">—</td><td id="ec25-res-dp">—</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ DRE GRUPO 2025 ═══ -->
+<div class="page" id="page-grp25">
+  <div class="ph">
+    <div><h1>Grupo · <em>DRE Consolidada 2025</em></h1><div class="ph-sub">3 operações · IRPJ+CSLL por entidade · Lucro Presumido</div></div>
+    <div class="ph-v"><div class="ph-num gc">+R$ 620.457</div><div class="ph-s">Margem 3,7%</div></div>
+  </div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">Grupo Hervilha · DRE Consolidada 2025</div><div class="dw-sub">Consolidação manual · 3 CNPJs · Lucro Presumido · IRPJ+CSLL por entidade</div></div>
+    <table class="dre">
+      <thead><tr><th>Linha DRE</th><th>Timo JK</th><th>Timo Centrale</th><th>El Carbon JK</th><th>GRUPO TOTAL</th><th>% Fat. Grupo</th></tr></thead>
+      <tbody>
+        <tr class="gh"><td colspan="6">I — RECEITA BRUTA</td></tr>
+        <tr class="sec hv"><td>(+) Faturamento Bruto</td><td>~10.200.000</td><td>2.316.343</td><td>4.207.265</td><td class="gc">~16.723.608</td><td class="gc">100,0%</td></tr>
+        <tr class="sub hv"><td>(–) Deduções Tributárias</td><td>~1.302.000</td><td>260.474</td><td>283.071</td><td>~1.845.545</td><td>11,0%</td></tr>
+        <tr class="rg hv"><td>= Receita Líquida</td><td>~8.898.000</td><td>2.055.869</td><td>3.924.194</td><td class="gc">~14.878.063</td><td class="gc">89,0%</td></tr>
+        <tr class="gh"><td colspan="6">II — CUSTOS</td></tr>
+        <tr class="sub hv"><td>(–) CMV</td><td>~2.464.000</td><td>472.966</td><td>1.307.290</td><td>~4.244.256</td><td>25,4%</td></tr>
+        <tr class="sub hv"><td>(–) CMO / Pessoal</td><td>~3.040.000</td><td>614.000</td><td>1.537.329</td><td>~5.191.329</td><td>31,0%</td></tr>
+        <tr class="rg hv"><td>= Lucro Bruto</td><td>~3.394.000</td><td>968.903</td><td>1.079.575</td><td class="gc">~5.442.478</td><td class="gc">32,5%</td></tr>
+        <tr class="gh"><td colspan="6">III — DESPESAS OPERACIONAIS</td></tr>
+        <tr class="sub hv"><td>(–) Honorários Adv. ⚠</td><td class="neg">~543.000</td><td>—</td><td>—</td><td class="neg">~543.000</td><td class="neg">3,2%</td></tr>
+        <tr class="sub hv"><td>(–) Aluguel e Custos Fixos</td><td>~400.000</td><td>—</td><td>580.400</td><td>~980.400</td><td>5,9%</td></tr>
+        <tr class="sub hv"><td>(–) Serviços, Consultoria, Adm.</td><td>~1.912.000</td><td>634.935</td><td>532.600</td><td>~3.079.535</td><td>18,4%</td></tr>
+        <tr class="sub hv"><td>(–) Despesas Financeiras</td><td>~348.000</td><td>—</td><td>276.077</td><td>~624.077</td><td>3,7%</td></tr>
+        <tr class="rg hv"><td>= EBITDA Consolidado</td><td>~191.000</td><td>~333.968</td><td>~(309.502)</td><td class="gc">~215.466</td><td class="gc">1,3%</td></tr>
+        <tr class="gh"><td colspan="6">IV — IRPJ E CSLL POR ENTIDADE</td></tr>
+        <tr class="ir hv"><td>(–) IRPJ+CSLL — Timo JK</td><td class="neg">~71.726</td><td>—</td><td>—</td><td class="neg">~71.726</td><td class="neg">0,4%</td></tr>
+        <tr class="ir hv"><td>(–) IRPJ+CSLL — Timo Centrale</td><td>—</td><td class="neg">73.485</td><td>—</td><td class="neg">73.485</td><td class="neg">0,4%</td></tr>
+        <tr class="ir hv"><td>(–) IRPJ+CSLL — El Carbon JK</td><td>—</td><td>—</td><td class="neg">17.048</td><td class="neg">17.048</td><td class="neg">0,1%</td></tr>
+        <tr class="st hv"><td>= Total IRPJ+CSLL Grupo</td><td class="neg">~71.726</td><td class="neg">73.485</td><td class="neg">17.048</td><td class="neg">~162.259</td><td class="neg">1,0%</td></tr>
+        <tr class="gh"><td colspan="6">V — RESULTADO FINAL</td></tr>
+        <tr class="fn-gold"><td>= RESULTADO LÍQUIDO GRUPO 2025</td><td class="pos">+519.564</td><td class="pos">+212.918</td><td class="neg">−112.025</td><td>+620.457</td><td>3,7%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ DRE JK 2026 ═══ -->
+<div class="page" id="page-jk26">
+  <div class="ph">
+    <div><h1>Timo JK · <em>DRE Jan–Abr 2026</em></h1><div class="ph-sub">CNPJ 31.845.131/0001-01 · Resultado final = dado real do balancete · Linhas de custo = estimativa proporcional</div></div>
+    <div class="ph-v"><div class="ph-num neg">−R$ 160.680</div><div class="ph-s">Acum. Jan–Abr/26 · Mar/26 recorde R$ 1,005M</div></div>
+  </div>
+  <div class="src-legend">
+    <span style="color:var(--t3);font-size:9px;margin-right:4px">Legenda de fontes:</span>
+    <div class="src-item"><div class="src-dot real"></div>Dado real do balancete</div>
+    <div class="src-item"><div class="src-dot est"></div>Estimativa (proporção 2025)</div>
+    <div class="src-item"><div class="src-dot miss"></div>Não disponível</div>
+  </div>
+  <div class="al"><strong>Metodologia:</strong> Faturamento e Resultado Final são dados reais extraídos dos balancetes. As linhas intermediárias (CMV, Pessoal, Honorários, etc.) são estimadas com base nas proporções médias confirmadas pelos balancetes de 2025 e pelo balancete de Dez/25 detalhado. O resultado real pode divergir das estimativas intermediárias — o que importa para análise é o resultado final apurado.</div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">Timo JK · DRE Jan–Abr 2026 — Mensal Detalhada</div><div class="dw-sub">Resultado final: dado real · Linhas intermediárias: estimativa s/ proporções 2025 · Lucro Presumido</div></div>
+    <table class="dre">
+      <thead>
+        <tr>
+          <th>Linha DRE</th>
+          <th class="real-col">Jan/26</th><th class="est-col">%</th>
+          <th class="real-col">Fev/26</th><th class="est-col">%</th>
+          <th class="real-col">Mar/26</th><th class="est-col">%</th>
+          <th class="real-col">Abr/26</th><th class="est-col">%</th>
+          <th class="tot-col">Total Jan–Abr</th><th class="tot-col">% Média</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="gh"><td colspan="11">I — RECEITA BRUTA</td></tr>
+        <tr class="sec hv">
+          <td>(+) Faturamento Bruto <span class="tag" style="background:var(--green-p);color:var(--green);border:1px solid rgba(45,106,74,.2)">REAL</span></td>
+          <td class="real">692.215</td><td class="est">100%</td>
+          <td class="real">676.764</td><td class="est">100%</td>
+          <td class="real" style="background:rgba(154,124,58,.08);color:var(--gold)!important;font-weight:700">1.005.011 ★</td><td class="est">100%</td>
+          <td class="real">805.645</td><td class="est">100%</td>
+          <td class="tot">3.179.635</td><td class="tot">100%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Deduções Tributárias (est. 11%)</td>
+          <td class="est">76.144</td><td class="est">11,0%</td>
+          <td class="est">74.444</td><td class="est">11,0%</td>
+          <td class="est">110.551</td><td class="est">11,0%</td>
+          <td class="est">88.621</td><td class="est">11,0%</td>
+          <td class="tot">349.760</td><td class="tot">11,0%</td>
+        </tr>
+        <tr class="rg hv">
+          <td>= Receita Líquida (est.)</td>
+          <td class="est">616.071</td><td class="est">89,0%</td>
+          <td class="est">602.320</td><td class="est">89,0%</td>
+          <td class="est">894.460</td><td class="est">89,0%</td>
+          <td class="est">717.024</td><td class="est">89,0%</td>
+          <td class="tot">2.829.875</td><td class="tot">89,0%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">II — CUSTOS (estimados)</td></tr>
+        <tr class="sub hv">
+          <td>(–) CMV est. (24,1%)</td>
+          <td class="est">166.824</td><td class="est">24,1%</td>
+          <td class="est">163.100</td><td class="est">24,1%</td>
+          <td class="est">242.208</td><td class="est">24,1%</td>
+          <td class="est">194.161</td><td class="est">24,1%</td>
+          <td class="tot">766.293</td><td class="tot">24,1%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Pessoal total est. (29,8%)</td>
+          <td class="est">206.280</td><td class="est">29,8%</td>
+          <td class="est">201.676</td><td class="est">29,8%</td>
+          <td class="est">299.493</td><td class="est">29,8%</td>
+          <td class="est">240.082</td><td class="est">29,8%</td>
+          <td class="tot">947.531</td><td class="tot">29,8%</td>
+        </tr>
+        <tr class="rg hv">
+          <td>= Lucro Bruto (est.)</td>
+          <td class="est">242.967</td><td class="est">35,1%</td>
+          <td class="est">237.544</td><td class="est">35,1%</td>
+          <td class="est">352.759</td><td class="est">35,1%</td>
+          <td class="est">282.781</td><td class="est">35,1%</td>
+          <td class="tot">1.116.051</td><td class="tot">35,1%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">III — DESPESAS ADM. (estimadas)</td></tr>
+        <tr class="sub hv">
+          <td>(–) Honorários Adv. (fixo est. R$45K/mês) <span class="tag tg-r">⚠</span></td>
+          <td class="est">45.000</td><td class="est">6,5%</td>
+          <td class="est">45.000</td><td class="est">6,7%</td>
+          <td class="est">45.000</td><td class="est">4,5%</td>
+          <td class="est">45.000</td><td class="est">5,6%</td>
+          <td class="tot">180.000</td><td class="tot">5,7%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Aluguel + Condomínio (est. 3,9%)</td>
+          <td class="est">27.000</td><td class="est">3,9%</td>
+          <td class="est">26.400</td><td class="est">3,9%</td>
+          <td class="est">39.195</td><td class="est">3,9%</td>
+          <td class="est">31.420</td><td class="est">3,9%</td>
+          <td class="tot">124.015</td><td class="tot">3,9%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Serviços Terceiros + Adm. (est. 13%)</td>
+          <td class="est">89.988</td><td class="est">13,0%</td>
+          <td class="est">87.979</td><td class="est">13,0%</td>
+          <td class="est">130.651</td><td class="est">13,0%</td>
+          <td class="est">104.734</td><td class="est">13,0%</td>
+          <td class="tot">413.352</td><td class="tot">13,0%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">IV — RESULTADO FINANCEIRO E IRPJ+CSLL (estimados)</td></tr>
+        <tr class="sub hv">
+          <td>(–) Desp. Financeiras est. (3,4%)</td>
+          <td class="est">23.535</td><td class="est">3,4%</td>
+          <td class="est">23.010</td><td class="est">3,4%</td>
+          <td class="est">34.170</td><td class="est">3,4%</td>
+          <td class="est">27.392</td><td class="est">3,4%</td>
+          <td class="tot">108.107</td><td class="tot">3,4%</td>
+        </tr>
+        <tr class="ir hv">
+          <td>(–) IRPJ + CSLL est. <span class="tag tg-b">Lucro Presumido</span></td>
+          <td class="est">4.846</td><td class="est">0,7%</td>
+          <td class="est">4.737</td><td class="est">0,7%</td>
+          <td class="est">7.035</td><td class="est">0,7%</td>
+          <td class="est">5.640</td><td class="est">0,7%</td>
+          <td class="tot">22.258</td><td class="tot">0,7%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">V — RESULTADO FINAL</td></tr>
+        <tr class="sub hv" style="background:rgba(0,0,0,.02)">
+          <td>Resultado estimado pelas proporções acima</td>
+          <td class="est">52.598</td><td>—</td>
+          <td class="est">50.418</td><td>—</td>
+          <td class="est">96.708</td><td>—</td>
+          <td class="est">68.595</td><td>—</td>
+          <td>268.319</td><td>—</td>
+        </tr>
+        <tr class="fn-red" id="jk26-res-row">
+          <td>= RESULTADO REAL (Balancete) <span class="tag" style="background:var(--green-p);color:var(--green);border:1px solid rgba(45,106,74,.2)">REAL</span></td>
+          <td class="real">−103.576</td><td class="real">−15,0%</td>
+          <td class="real">−60.528</td><td class="real">−8,9%</td>
+          <td class="real" style="background:rgba(45,106,74,.12);color:var(--green)!important;font-weight:700">+45.884</td><td class="real" style="background:rgba(45,106,74,.12);color:var(--green)!important">+4,6%</td>
+          <td class="real">−42.459</td><td class="real">−5,3%</td>
+          <td class="tot" style="background:var(--red-p);color:var(--red)!important">−160.680</td><td class="tot" style="background:var(--red-p);color:var(--red)!important">−5,1%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="al r"><strong>Gap entre estimativa e real:</strong> A estimativa proporcional aponta resultado positivo (~R$ 268K acumulado), mas o real é −R$ 161K. A diferença de ~R$ 429K indica custos adicionais em 2026 não capturados nas proporções de 2025 — possivelmente novos honorários advocatícios, rescisões, ou ajustes tributários retroativos. Necessário obter os balancetes completos de 2026 para identificar as linhas responsáveis.</div>
+  <div class="fn">★ Mar/26: maior faturamento da série histórica. Gap resultado vs estimativa: a proporção de custos em 2026 pode ter mudado — provisões trabalhistas, ajuste de 13º ou novos lançamentos de IR podem explicar a divergência.</div>
+</div>
+
+<!-- ═══ DRE CENTRALE 2026 ═══ -->
+<div class="page" id="page-c26">
+  <div class="ph">
+    <div><h1>Timo Centrale · <em>DRE Jan–Abr 2026</em></h1><div class="ph-sub">CNPJ 36.195.633/0001-40 · Balancetes 2026 não disponíveis · Estimativa baseada em Nov+Dez/25</div></div>
+    <div class="ph-v"><div class="ph-num oc">~+R$ 152K</div><div class="ph-s">Estimativa Jan–Abr/26 · Confirmar com balancetes</div></div>
+  </div>
+  <div class="src-legend">
+    <span style="color:var(--t3);font-size:9px;margin-right:4px">Fontes:</span>
+    <div class="src-item"><div class="src-dot real"></div>Nov+Dez/25 reais (única base disponível)</div>
+    <div class="src-item"><div class="src-dot est"></div>Estimativa — todos os valores 2026 são projeções</div>
+    <div class="src-item"><div class="src-dot miss"></div>Balancetes 2026 não enviados</div>
+  </div>
+  <div class="al o"><strong>Dados não disponíveis.</strong> Os balancetes do Timo Centrale de Jan–Abr/2026 não foram enviados. Toda esta seção é uma <strong>estimativa</strong> construída a partir das proporções de custos confirmadas pelo acumulado do balancete Dez/25 (CMV 20,4%, Pessoal 26,5%, Adm 27,4%) e do faturamento médio de Nov+Dez/25 (R$ 718K/mês). <strong>Para decisão de investimento, solicitar urgentemente os balancetes 2026 do Timo Centrale.</strong></div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">Timo Centrale · Estimativa Jan–Abr 2026</div><div class="dw-sub">⚠ TODOS OS VALORES SÃO ESTIMATIVAS — Balancetes 2026 não disponíveis · Base: Nov+Dez/25 e proporções anuais 2025</div></div>
+    <table class="dre">
+      <thead>
+        <tr>
+          <th>Linha DRE</th>
+          <th class="est-col">Jan/26 (est.)</th><th class="est-col">%</th>
+          <th class="est-col">Fev/26 (est.)</th><th class="est-col">%</th>
+          <th class="est-col">Mar/26 (est.)</th><th class="est-col">%</th>
+          <th class="est-col">Abr/26 (est.)</th><th class="est-col">%</th>
+          <th class="tot-col">Total Est.</th><th class="tot-col">% Méd.</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="gh"><td colspan="11">I — RECEITA BRUTA (estimativa baseada em Nov+Dez/25)</td></tr>
+        <tr class="sec hv">
+          <td>(+) Faturamento Bruto (est.) <span class="tag tg-o">ESTIMATIVA</span></td>
+          <td class="est">700.000</td><td class="est">100%</td>
+          <td class="est">710.000</td><td class="est">100%</td>
+          <td class="est">740.000</td><td class="est">100%</td>
+          <td class="est">720.000</td><td class="est">100%</td>
+          <td class="tot">2.870.000</td><td class="tot">100%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Deduções Tributárias (11,2%)</td>
+          <td class="est">78.400</td><td class="est">11,2%</td>
+          <td class="est">79.520</td><td class="est">11,2%</td>
+          <td class="est">82.880</td><td class="est">11,2%</td>
+          <td class="est">80.640</td><td class="est">11,2%</td>
+          <td class="tot">321.440</td><td class="tot">11,2%</td>
+        </tr>
+        <tr class="rg hv">
+          <td>= Receita Líquida (est.)</td>
+          <td class="est">621.600</td><td class="est">88,8%</td>
+          <td class="est">630.480</td><td class="est">88,8%</td>
+          <td class="est">657.120</td><td class="est">88,8%</td>
+          <td class="est">639.360</td><td class="est">88,8%</td>
+          <td class="tot">2.548.560</td><td class="tot">88,8%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">II — CUSTOS (proporções do acumulado 2025)</td></tr>
+        <tr class="sub hv">
+          <td>(–) CMV (20,4%)</td>
+          <td class="est">142.800</td><td class="est">20,4%</td>
+          <td class="est">144.840</td><td class="est">20,4%</td>
+          <td class="est">150.960</td><td class="est">20,4%</td>
+          <td class="est">146.880</td><td class="est">20,4%</td>
+          <td class="tot">585.480</td><td class="tot">20,4%</td>
+        </tr>
+        <tr class="rg hv">
+          <td>= Lucro Bruto (est.)</td>
+          <td class="est">478.800</td><td class="est">68,4%</td>
+          <td class="est">485.640</td><td class="est">68,4%</td>
+          <td class="est">506.160</td><td class="est">68,4%</td>
+          <td class="est">492.480</td><td class="est">68,4%</td>
+          <td class="tot">1.963.080</td><td class="tot">68,4%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">III — DESPESAS OPERACIONAIS (proporções 2025)</td></tr>
+        <tr class="sub hv">
+          <td>(–) Pessoal / CMO (26,5%)</td>
+          <td class="est">185.500</td><td class="est">26,5%</td>
+          <td class="est">188.150</td><td class="est">26,5%</td>
+          <td class="est">196.100</td><td class="est">26,5%</td>
+          <td class="est">190.800</td><td class="est">26,5%</td>
+          <td class="tot">760.550</td><td class="tot">26,5%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Despesas Administrativas (16,4%)</td>
+          <td class="est">114.800</td><td class="est">16,4%</td>
+          <td class="est">116.440</td><td class="est">16,4%</td>
+          <td class="est">121.360</td><td class="est">16,4%</td>
+          <td class="est">118.080</td><td class="est">16,4%</td>
+          <td class="tot">470.680</td><td class="tot">16,4%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Outras Despesas Operacionais (11,0%)</td>
+          <td class="est">77.000</td><td class="est">11,0%</td>
+          <td class="est">78.100</td><td class="est">11,0%</td>
+          <td class="est">81.400</td><td class="est">11,0%</td>
+          <td class="est">79.200</td><td class="est">11,0%</td>
+          <td class="tot">315.700</td><td class="tot">11,0%</td>
+        </tr>
+        <tr class="rg hv">
+          <td>= EBITDA Estimado</td>
+          <td class="est">101.500</td><td class="est">14,5%</td>
+          <td class="est">102.950</td><td class="est">14,5%</td>
+          <td class="est">107.300</td><td class="est">14,5%</td>
+          <td class="est">104.400</td><td class="est">14,5%</td>
+          <td class="tot">416.150</td><td class="tot">14,5%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">IV — IRPJ E CSLL (estimado · provável lançamento no encerramento do exercício)</td></tr>
+        <tr class="ir hv">
+          <td>(–) IRPJ+CSLL (est. ~3,2% — lançado anualmente em Dez)</td>
+          <td class="miss">—</td><td class="miss">—</td>
+          <td class="miss">—</td><td class="miss">—</td>
+          <td class="miss">—</td><td class="miss">—</td>
+          <td class="miss">—</td><td class="miss">—</td>
+          <td class="tot">~91.840</td><td class="tot">3,2%</td>
+        </tr>
+        <tr class="sub2 hv"><td colspan="11" style="color:var(--t3);font-family:'DM Mono',monospace;font-size:9px">IR+CSLL provavelmente lançado somente em Dez/26 (padrão observado em 2025). Não há impacto mensal estimado para Jan–Abr.</td></tr>
+        <tr class="gh"><td colspan="11">V — RESULTADO ESTIMADO</td></tr>
+        <tr class="fn-orange">
+          <td>= RESULTADO ESTIMADO Jan–Abr 2026 <span class="tag tg-o">ESTIMATIVA</span></td>
+          <td class="est">~101.500</td><td class="est">~14,5%</td>
+          <td class="est">~102.950</td><td class="est">~14,5%</td>
+          <td class="est">~107.300</td><td class="est">~14,5%</td>
+          <td class="est">~104.400</td><td class="est">~14,5%</td>
+          <td class="tot">~416.150</td><td class="tot">~14,5%</td>
+        </tr>
+        <tr class="sub hv" style="background:rgba(45,106,74,.04)">
+          <td>= Resultado antes IR (sem o lançamento anual)</td>
+          <td class="est">~101.500</td><td>—</td>
+          <td class="est">~102.950</td><td>—</td>
+          <td class="est">~107.300</td><td>—</td>
+          <td class="est">~104.400</td><td>—</td>
+          <td class="pos">~+416.150</td><td class="pos">14,5%</td>
+        </tr>
+        <tr class="sub hv" style="background:rgba(45,106,74,.04)">
+          <td>= Resultado líquido anual 2026 estimado (12 meses · após IR)</td>
+          <td class="miss">—</td><td>—</td><td class="miss">—</td><td>—</td><td class="miss">—</td><td>—</td><td class="miss">—</td><td>—</td>
+          <td class="pos" style="font-weight:600">~+1.155K</td><td class="pos">~13,4%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="al g"><strong>Centrale 2026 — Projeção anual estimada: +R$ 1,155M líquido (após IR).</strong> Se as proporções de 2025 se mantiverem e o faturamento estiver em R$ ~720K/mês (linha de Nov+Dez/25), o Centrale entregaria a melhor performance da série. <strong>Confirmar com os balancetes reais — esta é a operação mais estratégica para o investidor.</strong></div>
+</div>
+
+<!-- ═══ DRE EC 2026 ═══ -->
+<div class="page" id="page-ec26">
+  <div class="ph">
+    <div><h1>El Carbon JK · <em>DRE Jan–Abr 2026</em></h1><div class="ph-sub">CNPJ 31.835.048/0001-43 · Resultado final = dado real · Linhas intermediárias = estimativa</div></div>
+    <div class="ph-v"><div class="ph-num neg">−R$ 75.841</div><div class="ph-s">Acum. Jan–Abr/26 · Mar/26 positivo</div></div>
+  </div>
+  <div class="src-legend">
+    <div class="src-item"><div class="src-dot real"></div>Dado real do balancete</div>
+    <div class="src-item"><div class="src-dot est"></div>Estimativa (proporção 2025)</div>
+  </div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">El Carbon JK · DRE Jan–Abr 2026 — Mensal Detalhada</div><div class="dw-sub">Resultado final: dado real · Linhas: estimativa proporcional 2025 · Lucro Presumido</div></div>
+    <table class="dre">
+      <thead>
+        <tr>
+          <th>Linha DRE</th>
+          <th class="real-col">Jan/26</th><th class="est-col">%</th>
+          <th class="real-col">Fev/26</th><th class="est-col">%</th>
+          <th class="real-col">Mar/26</th><th class="est-col">%</th>
+          <th class="real-col">Abr/26</th><th class="est-col">%</th>
+          <th class="tot-col">Total Jan–Abr</th><th class="tot-col">% Média</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="gh"><td colspan="11">I — RECEITA BRUTA</td></tr>
+        <tr class="sec hv">
+          <td>(+) Faturamento Bruto <span class="tag" style="background:var(--green-p);color:var(--green);border:1px solid rgba(45,106,74,.2)">REAL</span></td>
+          <td class="real">249.840</td><td class="est">100%</td>
+          <td class="real">315.419</td><td class="est">100%</td>
+          <td class="real" style="background:rgba(154,124,58,.08);color:var(--gold)!important;font-weight:700">444.862</td><td class="est">100%</td>
+          <td class="real">373.587</td><td class="est">100%</td>
+          <td class="tot">1.383.708</td><td class="tot">100%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Deduções Tributárias (est. 6,7%)</td>
+          <td class="est">16.739</td><td class="est">6,7%</td>
+          <td class="est">21.133</td><td class="est">6,7%</td>
+          <td class="est">29.806</td><td class="est">6,7%</td>
+          <td class="est">25.030</td><td class="est">6,7%</td>
+          <td class="tot">92.708</td><td class="tot">6,7%</td>
+        </tr>
+        <tr class="rg hv">
+          <td>= Receita Líquida (est.)</td>
+          <td class="est">233.101</td><td class="est">93,3%</td>
+          <td class="est">294.286</td><td class="est">93,3%</td>
+          <td class="est">415.056</td><td class="est">93,3%</td>
+          <td class="est">348.557</td><td class="est">93,3%</td>
+          <td class="tot">1.291.000</td><td class="tot">93,3%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">II — CUSTOS (estimados)</td></tr>
+        <tr class="sub hv">
+          <td>(–) CMV (est. 31,1%)</td>
+          <td class="est">77.700</td><td class="est">31,1%</td>
+          <td class="est">98.105</td><td class="est">31,1%</td>
+          <td class="est">138.352</td><td class="est">31,1%</td>
+          <td class="est">116.186</td><td class="est">31,1%</td>
+          <td class="tot">430.343</td><td class="tot">31,1%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) CMO / Pessoal (est. 36,5%)</td>
+          <td class="est">91.192</td><td class="est">36,5%</td>
+          <td class="est">115.128</td><td class="est">36,5%</td>
+          <td class="est">162.375</td><td class="est">36,5%</td>
+          <td class="est">136.359</td><td class="est">36,5%</td>
+          <td class="tot">505.054</td><td class="tot">36,5%</td>
+        </tr>
+        <tr class="rg hv">
+          <td>= Lucro Bruto (est.)</td>
+          <td class="est">64.209</td><td class="est">25,7%</td>
+          <td class="est">81.053</td><td class="est">25,7%</td>
+          <td class="est">114.329</td><td class="est">25,7%</td>
+          <td class="est">96.012</td><td class="est">25,7%</td>
+          <td class="tot">355.603</td><td class="tot">25,7%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">III — CUSTOS FIXOS (estimados)</td></tr>
+        <tr class="sub hv">
+          <td>(–) Aluguel (est. R$18K/mês)</td>
+          <td class="est">18.000</td><td class="est">7,2%</td>
+          <td class="est">18.000</td><td class="est">5,7%</td>
+          <td class="est">18.000</td><td class="est">4,0%</td>
+          <td class="est">18.000</td><td class="est">4,8%</td>
+          <td class="tot">72.000</td><td class="tot">5,2%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Água + Energia (est. R$25K/mês)</td>
+          <td class="est">25.000</td><td class="est">10,0%</td>
+          <td class="est">25.000</td><td class="est">7,9%</td>
+          <td class="est">25.000</td><td class="est">5,6%</td>
+          <td class="est">25.000</td><td class="est">6,7%</td>
+          <td class="tot">100.000</td><td class="tot">7,2%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) IPTU (est. R$5,5K/mês)</td>
+          <td class="est">5.533</td><td class="est">2,2%</td>
+          <td class="est">5.533</td><td class="est">1,8%</td>
+          <td class="est">5.533</td><td class="est">1,2%</td>
+          <td class="est">5.533</td><td class="est">1,5%</td>
+          <td class="tot">22.133</td><td class="tot">1,6%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Despesas Adm. e Comerciais (est. 12,7%)</td>
+          <td class="est">31.730</td><td class="est">12,7%</td>
+          <td class="est">40.058</td><td class="est">12,7%</td>
+          <td class="est">56.497</td><td class="est">12,7%</td>
+          <td class="est">47.446</td><td class="est">12,7%</td>
+          <td class="tot">175.731</td><td class="tot">12,7%</td>
+        </tr>
+        <tr class="sub hv">
+          <td>(–) Despesas Financeiras (est. 6,6%)</td>
+          <td class="est">16.489</td><td class="est">6,6%</td>
+          <td class="est">20.818</td><td class="est">6,6%</td>
+          <td class="est">29.361</td><td class="est">6,6%</td>
+          <td class="est">24.657</td><td class="est">6,6%</td>
+          <td class="tot">91.325</td><td class="tot">6,6%</td>
+        </tr>
+        <tr class="ir hv">
+          <td>(–) IRPJ+CSLL est. <span class="tag tg-b">Lucro Presumido</span></td>
+          <td class="est">—</td><td>—</td>
+          <td class="est">—</td><td>—</td>
+          <td class="est">—</td><td>—</td>
+          <td class="est">—</td><td>—</td>
+          <td class="tot">~5.000</td><td class="tot">0,4%</td>
+        </tr>
+        <tr class="gh"><td colspan="11">IV — RESULTADO FINAL</td></tr>
+        <tr class="sub hv" style="background:rgba(0,0,0,.02)">
+          <td>Resultado estimado pelas proporções acima</td>
+          <td class="est">−32.543</td><td>—</td>
+          <td class="est">−28.456</td><td>—</td>
+          <td class="est">−20.062</td><td>—</td>
+          <td class="est">−24.624</td><td>—</td>
+          <td>−105.685</td><td>—</td>
+        </tr>
+        <tr class="fn-red">
+          <td>= RESULTADO REAL (Balancete) <span class="tag" style="background:var(--green-p);color:var(--green);border:1px solid rgba(45,106,74,.2)">REAL</span></td>
+          <td class="real">−52.003</td><td class="real">−20,8%</td>
+          <td class="real">−27.294</td><td class="real">−8,7%</td>
+          <td class="real" style="background:rgba(45,106,74,.12);color:var(--green)!important;font-weight:700">+22.585</td><td class="real" style="background:rgba(45,106,74,.12);color:var(--green)!important">+5,1%</td>
+          <td class="real">−19.128</td><td class="real">−5,1%</td>
+          <td class="tot" style="background:var(--red-p);color:var(--red)!important">−75.841</td><td class="tot" style="background:var(--red-p);color:var(--red)!important">−5,5%</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="al g"><strong>Março/26 foi o único mês positivo: R$ 444K de faturamento e +R$ 22,6K de resultado.</strong> A linha de break-even está em torno de R$ 390K/mês — Março a ultrapassou pela primeira vez em 2026. Janeiro foi catastrófico (R$ 249K de faturamento, o menor de toda a série), puxado por sazonalidade de verão.</div>
+</div>
+
+<!-- ═══ DRE GRUPO 2026 ═══ -->
+<div class="page" id="page-grp26">
+  <div class="ph">
+    <div><h1>Grupo · <em>Consolidado Jan–Abr 2026</em></h1><div class="ph-sub">JK e El Carbon: dados reais · Timo Centrale: estimativa · Gap resultado grupo visível</div></div>
+    <div class="ph-v"><div class="ph-num neg">~−R$ 85K</div><div class="ph-s">JK (−161K) + EC (−76K) + Centrale (est. +152K)</div></div>
+  </div>
+  <div class="al o"><strong>Consolidado parcialmente estimado.</strong> Timo JK e El Carbon JK: resultado real do balancete. Timo Centrale: estimativa baseada nas proporções de 2025 (balancetes 2026 não enviados). O resultado do grupo é uma aproximação — pode melhorar significativamente com os balancetes reais do Centrale.</div>
+  <div class="dw">
+    <div class="dw-hd"><div class="dw-title">Grupo Hervilha · Consolidado Jan–Abr 2026</div><div class="dw-sub">JK+EC: dados reais · Centrale: estimativa · Fonte mista indicada</div></div>
+    <table class="dre">
+      <thead><tr><th>Mês / Operação</th><th class="real-col">Timo JK</th><th class="real-col">% Mg JK</th><th class="est-col">Timo Centrale</th><th class="est-col">% Mg C</th><th class="real-col">El Carbon JK</th><th class="real-col">% Mg EC</th><th class="tot-col">Grupo Total</th><th class="tot-col">% Mg Grp</th></tr></thead>
+      <tbody>
+        <tr class="gh"><td colspan="9">FATURAMENTO BRUTO</td></tr>
+        <tr class="sec hv"><td>Jan/26</td><td class="real">692.215</td><td>—</td><td class="est">700.000</td><td>—</td><td class="real">249.840</td><td>—</td><td class="tot">1.642.055</td><td>—</td></tr>
+        <tr class="sec hv"><td>Fev/26</td><td class="real">676.764</td><td>—</td><td class="est">710.000</td><td>—</td><td class="real">315.419</td><td>—</td><td class="tot">1.702.183</td><td>—</td></tr>
+        <tr class="sec hv"><td>Mar/26</td><td class="real" style="color:var(--gold)!important;font-weight:700">1.005.011</td><td>—</td><td class="est">740.000</td><td>—</td><td class="real">444.862</td><td>—</td><td class="tot" style="background:var(--gold-p);color:var(--gold)!important;font-weight:700">2.189.873</td><td>—</td></tr>
+        <tr class="sec hv"><td>Abr/26</td><td class="real">805.645</td><td>—</td><td class="est">720.000</td><td>—</td><td class="real">373.587</td><td>—</td><td class="tot">1.899.232</td><td>—</td></tr>
+        <tr class="rg hv"><td>Total Jan–Abr/26</td><td class="real">3.179.635</td><td>—</td><td class="est">2.870.000</td><td>—</td><td class="real">1.383.708</td><td>—</td><td class="tot">7.433.343</td><td>—</td></tr>
+        <tr class="gh"><td colspan="9">RESULTADO LÍQUIDO</td></tr>
+        <tr class="sub hv"><td>Jan/26</td><td class="real neg">−103.576</td><td class="neg">−15,0%</td><td class="est pos">~+101.500</td><td class="pos">~14,5%</td><td class="real neg">−52.003</td><td class="neg">−20,8%</td><td class="tot neg">~−54.079</td><td class="neg">~−3,3%</td></tr>
+        <tr class="sub hv"><td>Fev/26</td><td class="real neg">−60.528</td><td class="neg">−8,9%</td><td class="est pos">~+102.950</td><td class="pos">~14,5%</td><td class="real neg">−27.294</td><td class="neg">−8,7%</td><td class="tot pos">~+15.128</td><td class="pos">~0,9%</td></tr>
+        <tr class="sub hv"><td>Mar/26</td><td class="real pos">+45.884</td><td class="pos">+4,6%</td><td class="est pos">~+107.300</td><td class="pos">~14,5%</td><td class="real pos">+22.585</td><td class="pos">+5,1%</td><td class="tot pos">~+175.769</td><td class="pos">~8,0%</td></tr>
+        <tr class="sub hv"><td>Abr/26</td><td class="real neg">−42.459</td><td class="neg">−5,3%</td><td class="est pos">~+104.400</td><td class="pos">~14,5%</td><td class="real neg">−19.128</td><td class="neg">−5,1%</td><td class="tot pos">~+42.813</td><td class="pos">~2,3%</td></tr>
+        <tr class="fn-orange"><td>Total Jan–Abr/26 (Grupo)</td><td class="real neg">−160.680</td><td class="neg">−5,1%</td><td class="est pos">~+416.150</td><td class="pos">~14,5%</td><td class="real neg">−75.841</td><td class="neg">−5,5%</td><td class="tot pos">~+179.629</td><td class="pos">~2,4%</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="fn">Nota: resultado do grupo Jan–Abr/26 estimado em +R$ 180K (positivo), puxado pelo Timo Centrale estimado. Se os balancetes reais do Centrale ficarem abaixo da estimativa, o grupo pode ser negativo. Prioridade: obter balancetes Centrale Jan–Abr/26.</div>
+</div>
+
+<!-- ═══ SIMULADOR ═══ -->
+<div class="page" id="page-sim">
+  <div class="ph"><div><h1>Simulador de <em>Cenários</em></h1><div class="ph-sub">Ajuste parâmetros e veja o impacto no resultado de cada operação e do grupo em tempo real</div></div></div>
+  <div class="sim-cards">
+    <div class="sim-card">
+      <div class="sim-hd">Timo JK <span style="color:#4a8fc4">●</span><span>Base: +R$ 519.564</span></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Crescimento Faturamento</span><span class="sl-v" id="s-jk-fat-v">0%</span></div><input type="range" min="-30" max="40" value="0" oninput="sim()" id="s-jk-fat"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Redução Honorários Adv.</span><span class="sl-v" id="s-jk-hon-v">0%</span></div><input type="range" min="0" max="100" value="0" oninput="sim()" id="s-jk-hon"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Variação CMV (pontos %)</span><span class="sl-v" id="s-jk-cmv-v">0 pp</span></div><input type="range" min="-8" max="8" value="0" oninput="sim()" id="s-jk-cmv"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Variação Pessoal (pontos %)</span><span class="sl-v" id="s-jk-pess-v">0 pp</span></div><input type="range" min="-8" max="8" value="0" oninput="sim()" id="s-jk-pess"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Redução Desp. Financeiras</span><span class="sl-v" id="s-jk-fin-v">0%</span></div><input type="range" min="0" max="100" value="0" oninput="sim()" id="s-jk-fin"></div>
+    </div>
+    <div class="sim-card">
+      <div class="sim-hd">Timo Centrale <span style="color:#4caa6e">●</span><span>Base: +R$ 212.918</span></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Crescimento Faturamento</span><span class="sl-v" id="s-c-fat-v">0%</span></div><input type="range" min="-30" max="40" value="0" oninput="sim()" id="s-c-fat"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Variação CMV (pontos %)</span><span class="sl-v" id="s-c-cmv-v">0 pp</span></div><input type="range" min="-8" max="8" value="0" oninput="sim()" id="s-c-cmv"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Variação Despesas Op.</span><span class="sl-v" id="s-c-op-v">0%</span></div><input type="range" min="-20" max="20" value="0" oninput="sim()" id="s-c-op"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Variação IR+CSLL</span><span class="sl-v" id="s-c-ir-v">0%</span></div><input type="range" min="-30" max="30" value="0" oninput="sim()" id="s-c-ir"></div>
+    </div>
+    <div class="sim-card">
+      <div class="sim-hd">El Carbon <span style="color:#c45f5f">●</span><span>Base: −R$ 112.025</span></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Crescimento Faturamento</span><span class="sl-v" id="s-ec-fat-v">0%</span></div><input type="range" min="-20" max="50" value="0" oninput="sim()" id="s-ec-fat"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Variação CMV (pontos %)</span><span class="sl-v" id="s-ec-cmv-v">0 pp</span></div><input type="range" min="-10" max="5" value="0" oninput="sim()" id="s-ec-cmv"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Variação CMO (pontos %)</span><span class="sl-v" id="s-ec-cmo-v">0 pp</span></div><input type="range" min="-8" max="5" value="0" oninput="sim()" id="s-ec-cmo"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Redução Custos Fixos</span><span class="sl-v" id="s-ec-fix-v">0%</span></div><input type="range" min="0" max="40" value="0" oninput="sim()" id="s-ec-fix"></div>
+      <div class="sl-r"><div class="sl-t"><span class="sl-n">Redução Desp. Financeiras</span><span class="sl-v" id="s-ec-fin-v">0%</span></div><input type="range" min="0" max="100" value="0" oninput="sim()" id="s-ec-fin"></div>
+    </div>
+  </div>
+  <div class="sim-out">
+    <div class="sk"><div class="sk-l">Timo JK Projetado</div><div class="sk-v pos" id="sim-jk">+R$ 519.564</div><div class="sk-s" id="sim-jk-d">Base 2025</div></div>
+    <div class="sk"><div class="sk-l">Timo Centrale Projetado</div><div class="sk-v pos" id="sim-c">+R$ 212.918</div><div class="sk-s" id="sim-c-d">Base 2025</div></div>
+    <div class="sk"><div class="sk-l">El Carbon Projetado</div><div class="sk-v neg" id="sim-ec">−R$ 112.025</div><div class="sk-s" id="sim-ec-d">Base 2025</div></div>
+    <div class="sk"><div class="sk-l">Resultado Grupo</div><div class="sk-v gold" id="sim-grp">+R$ 620.457</div><div class="sk-s" id="sim-grp-d">Margem 3,7%</div></div>
+  </div>
+  <div style="background:rgba(12,12,13,.97);padding:8px 16px;font-size:8px;font-family:'DM Mono',monospace;color:rgba(255,255,255,.18)">Simulação baseada nas proporções dos balancetes 2025 · Valores reais dependem de análise contábil completa</div>
+</div>
+
+<!-- ═══ DIAGNÓSTICO ═══ -->
+<div class="page" id="page-diag">
+  <div class="ph"><div><h1>Diagnóstico <em>Financeiro</em></h1><div class="ph-sub">Riscos, oportunidades e checklist de due diligence</div></div></div>
+  <div class="dg">
+    <div class="dc tg"><div class="dc-t">⚠ Honorários Adv. — Anomalia Crítica</div><div class="dc-b">R$ 143.405 acumulado até Dez/25 (conta 4.2.2.04.000022). R$ 45.143 em Dez/25 isoladamente. Benchmark: 0,5–1% fat. vs 5,3% realizado. <strong>Condição pré-entrada.</strong></div></div>
+    <div class="dc tr"><div class="dc-t">📊 El Carbon — Estrutura Incompatível</div><div class="dc-b">CMV 31,1% + CMO 36,5% = 67,6% fat. Custos fixos: ~R$ 49K/mês imutável. Break-even: R$ 390K/mês. Em 2026, só Março atingiu.</div></div>
+    <div class="dc tb"><div class="dc-t">🔄 Distorção Contábil — PIS/COFINS Defasado</div><div class="dc-b">Jan–Jun/25: apenas ICMS (~3,1%). Jul/25+: PIS+COFINS incluídos. Meses negativos de Jul–Out/25 são parcialmente artificiais.</div></div>
+    <div class="dc tg2"><div class="dc-t">💰 Intercompany R$ 2,17M sem Remuneração</div><div class="dc-b">Centrale financia JK e EC sem taxas formais. Saldo JK↔Centrale cresceu R$ 906K→R$ 1,36M em Jan–Abr/26. Formalizar CDI+2% como condição de fechamento.</div></div>
+  </div>
+  <div class="sdiv">Checklist de Due Diligence</div>
+  <div class="dw">
+    <table class="dre">
+      <thead><tr><th>Item</th><th>Prioridade</th><th>Status</th><th>Ação</th></tr></thead>
+      <tbody>
+        <tr class="hv"><td>Honorários Adv. R$ 143K acum. — processos e passivo (conta 4.2.2.04.000022)</td><td class="neg">CRÍTICO</td><td class="neg">Pendente</td><td>Contratos + processos + estimativa passivo judicial</td></tr>
+        <tr class="hv"><td>IRPJ+CSLL passivo R$ 28.717 no balanço Dez/25 (JK)</td><td class="neg">CRÍTICO</td><td class="neg">Verificar</td><td>Plano de recolhimento e regularidade</td></tr>
+        <tr class="hv"><td>Parcelamento R$ 300.223 — passivo não circulante (conta 2.2.1.09.000002)</td><td style="color:var(--gold)">Alto</td><td class="neg">Pendente</td><td>Identificar origem (REFIS? Trabalhista?)</td></tr>
+        <tr class="hv"><td>INSS a recolher R$ 472.040 (conta 2.1.5.02.000001)</td><td style="color:var(--gold)">Alto</td><td class="neg">Verificar</td><td>Regularidade e multas por atraso</td></tr>
+        <tr class="hv"><td>Balancetes Timo Centrale Jan–Abr/26</td><td style="color:var(--gold)">Alto</td><td class="neg">Não enviados</td><td>Solicitar — operação mais estratégica do grupo</td></tr>
+        <tr class="hv"><td>Contratos intercompany Centrale↔JK e Centrale↔EC</td><td style="color:var(--gold)">Alto</td><td class="neg">Pendente</td><td>Formalizar taxas CDI+2% e cronograma</td></tr>
+        <tr class="hv"><td>Certidões negativas 3 CNPJs (CND federal, estadual, municipal)</td><td style="color:var(--gold)">Alto</td><td class="neg">Pendente</td><td>Solicitar certidões atualizadas</td></tr>
+        <tr class="hv"><td>Balancetes Timo Centrale Jan–Out/25</td><td>Médio</td><td class="neg">Não enviados</td><td>Validar dados mensais 2025</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══ VALUATION ═══ -->
+<div class="page" id="page-val">
+  <div class="ph"><div><h1>Valuation · <em>Grupo Hervilha</em></h1><div class="ph-sub">Matriz de múltiplos · Dados revalidados · Lucro Presumido confirmado</div></div></div>
+  <div class="ks ks4">
+    <div class="kc"><div class="kc-l">Range Grupo 100%</div><div class="kc-v gc">R$ 3,5M–5,0M</div><div class="kc-s">Ponderação de metodologias</div></div>
+    <div class="kc"><div class="kc-l">10% de Participação</div><div class="kc-v gc">R$ 350K–500K</div><div class="kc-s">Entrada minoritária justa</div></div>
+    <div class="kc"><div class="kc-l">EBITDA Consolidado</div><div class="kc-v bc">~R$ 216K</div><div class="kc-s">Base conservadora c/ IR</div></div>
+    <div class="kc"><div class="kc-l">EBITDA Ajustado</div><div class="kc-v pos">~R$ 759K</div><div class="kc-s">Sem honorários anômalos</div></div>
+  </div>
+  <div class="vw">
+    <table class="val">
+      <thead><tr><th>Metodologia</th><th>Base</th><th>Múltiplo</th><th>Grupo 100%</th><th>10%</th><th>20%</th></tr></thead>
+      <tbody>
+        <tr class="hv"><td>EBITDA Base × 4x</td><td>~R$ 216K</td><td>4x</td><td>~R$ 864K</td><td>~R$ 86K</td><td>~R$ 173K</td></tr>
+        <tr class="hv"><td>EBITDA Ajustado × 4x</td><td>~R$ 759K (sem hon.)</td><td>4x</td><td>~R$ 3.036K</td><td>~R$ 304K</td><td>~R$ 607K</td></tr>
+        <tr class="hv"><td>EBITDA Ajustado × 5x</td><td>~R$ 759K</td><td>5x</td><td>~R$ 3.795K</td><td>~R$ 380K</td><td>~R$ 759K</td></tr>
+        <tr class="hv"><td>EBITDA Ajustado × 6x</td><td>~R$ 759K</td><td>6x</td><td>~R$ 4.554K</td><td>~R$ 455K</td><td>~R$ 911K</td></tr>
+        <tr class="hv"><td>Lucro Líquido × 6x</td><td>R$ 620.457</td><td>6x</td><td>~R$ 3.723K</td><td>~R$ 372K</td><td>~R$ 745K</td></tr>
+        <tr class="hv"><td>Receita Bruta × 0,3x</td><td>~R$ 16,7M</td><td>0,3x</td><td>~R$ 5.010K</td><td>~R$ 501K</td><td>~R$ 1.002K</td></tr>
+        <tr class="hl"><td>RANGE RECOMENDADO</td><td>Ponderação</td><td>—</td><td>R$ 3.500K–5.000K</td><td>R$ 350K–500K</td><td>R$ 700K–1.000K</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+</div><!-- /content -->
+</div><!-- /main -->
+
+<script>
+function nav(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('on'));
+  document.getElementById('page-'+id).classList.add('on');
+  el.classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const fmtBR=n=>Math.abs(Math.round(n)).toLocaleString('pt-BR');
+const pct=(v,b)=>b?(v/b*100).toFixed(1)+'%':'—';
+const parseN=el=>{if(!el)return 0;const t=el.textContent.replace(/\./g,'').replace(',','.').replace(/[^\d.-]/g,'');return parseFloat(t)||0;};
+
+// JK 2025
+function updJK25(){
+  const fat=parseN(document.getElementById('jk25-fat')),dev=parseN(document.getElementById('jk25-dev')),icms=parseN(document.getElementById('jk25-icms')),cofins=parseN(document.getElementById('jk25-cofins')),pis=parseN(document.getElementById('jk25-pis')),cmv=parseN(document.getElementById('jk25-cmv')),dep=parseN(document.getElementById('jk25-dep'));
+  const sal=parseN(document.getElementById('jk25-sal')),t13f=parseN(document.getElementById('jk25-13f')),inss=parseN(document.getElementById('jk25-inss')),fgts=parseN(document.getElementById('jk25-fgts')),gor=parseN(document.getElementById('jk25-gor')),svc=parseN(document.getElementById('jk25-svc')),dem=parseN(document.getElementById('jk25-dem'));
+  const hon=parseN(document.getElementById('jk25-hon')),alug=parseN(document.getElementById('jk25-alug')),st=parseN(document.getElementById('jk25-st')),cons=parseN(document.getElementById('jk25-cons')),mhl=parseN(document.getElementById('jk25-mhl')),maq=parseN(document.getElementById('jk25-maq')),cnt=parseN(document.getElementById('jk25-cnt')),out=parseN(document.getElementById('jk25-out'));
+  const taxadm=parseN(document.getElementById('jk25-taxadm')),desc=parseN(document.getElementById('jk25-desc')),tar=parseN(document.getElementById('jk25-tar')),jur=parseN(document.getElementById('jk25-jur')),irpj=parseN(document.getElementById('jk25-irpj')),csll=parseN(document.getElementById('jk25-csll'));
+  const rl=fat-dev-icms-cofins-pis,lb=rl-cmv-dep;
+  const pess=sal+t13f+inss+fgts+gor+svc+dem;
+  const adm=hon+alug+st+cons+mhl+maq+cnt+out;
+  const ebitda=lb-pess-adm;
+  const fin=taxadm+desc+tar+jur,lair=ebitda-fin,res=lair-irpj-csll;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=fmtBR(v);};
+  set('jk25-rl',rl);set('jk25-lb',lb);set('jk25-pess',pess);set('jk25-adm',adm);set('jk25-ebitda',ebitda);set('jk25-lair',lair);set('jk25-res',res);
+  document.getElementById('jk25-fat-p').textContent='100,0%';
+  ['rl','lb','pess','adm','ebitda','lair','res'].forEach(k=>{const e=document.getElementById('jk25-'+k+'-p');if(e){const v=parseN(document.getElementById('jk25-'+k));e.textContent=pct(v,fat);}});
+  const rrow=document.getElementById('jk25-res-row');if(rrow)rrow.className=res>=0?'fn-green':'fn-red';
+}
+['jk25-fat','jk25-dev','jk25-icms','jk25-cofins','jk25-pis','jk25-cmv','jk25-dep','jk25-sal','jk25-13f','jk25-inss','jk25-fgts','jk25-gor','jk25-svc','jk25-dem','jk25-hon','jk25-alug','jk25-st','jk25-cons','jk25-mhl','jk25-maq','jk25-cnt','jk25-out','jk25-taxadm','jk25-desc','jk25-tar','jk25-jur','jk25-irpj','jk25-csll'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('input',updJK25);});
+
+// Centrale 2025
+function updC25(){
+  const fat=parseN(document.getElementById('c25-fat')),ded=parseN(document.getElementById('c25-ded')),cmv=parseN(document.getElementById('c25-cmv')),cmo=parseN(document.getElementById('c25-cmo')),adm=parseN(document.getElementById('c25-adm')),out=parseN(document.getElementById('c25-out')),ir=parseN(document.getElementById('c25-ir'));
+  const rl=fat-ded,lb=rl-cmv,ebitda=lb-cmo-adm-out,res=ebitda-ir;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=fmtBR(v);};
+  set('c25-rl',rl);set('c25-lb',lb);set('c25-ebitda',ebitda);set('c25-res',res);
+}
+['c25-fat','c25-ded','c25-cmv','c25-cmo','c25-adm','c25-out','c25-ir'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('input',updC25);});
+
+// El Carbon 2025
+function updEC25(){
+  const fat=parseN(document.getElementById('ec25-fat')),icms=parseN(document.getElementById('ec25-icms')),cofins=parseN(document.getElementById('ec25-cofins')),pis=parseN(document.getElementById('ec25-pis')),cmv=parseN(document.getElementById('ec25-cmv')),cmo=parseN(document.getElementById('ec25-cmo')),alug=parseN(document.getElementById('ec25-alug')),util=parseN(document.getElementById('ec25-util')),iptu=parseN(document.getElementById('ec25-iptu')),adm=parseN(document.getElementById('ec25-adm')),fin=parseN(document.getElementById('ec25-fin')),ir=parseN(document.getElementById('ec25-ir'));
+  const rl=fat-icms-cofins-pis,lb=rl-cmv-cmo,res=lb-alug-util-iptu-adm-fin-ir;
+  const set=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=(v<0?'−':'')+fmtBR(Math.abs(v));};
+  set('ec25-rl',rl);set('ec25-lb',lb);set('ec25-res',res);
+  const rrow=document.getElementById('ec25-res-row');if(rrow)rrow.className=res>=0?'fn-green':'fn-red';
+}
+['ec25-fat','ec25-icms','ec25-cofins','ec25-pis','ec25-cmv','ec25-cmo','ec25-alug','ec25-util','ec25-iptu','ec25-adm','ec25-fin','ec25-ir'].forEach(id=>{const e=document.getElementById(id);if(e)e.addEventListener('input',updEC25);});
+
+// Scenarios JK 2025
+const scJK25={
+  real:{fat:10200000,dev:180000,icms:337000,cofins:645000,pis:140000,cmv:2462000,dep:1710,sal:767000,'13f':382000,inss:371000,fgts:111000,gor:711000,svc:416000,dem:282000,hon:543000,alug:400000,st:958000,cons:166000,mhl:135000,maq:100000,cnt:63000,out:90000,taxadm:247000,desc:83000,tar:11000,jur:7000,irpj:37000,csll:34726},
+  otimista:{fat:11730000,dev:207000,icms:387550,cofins:741750,pis:161000,cmv:2831300,dep:1710,sal:882050,'13f':439300,inss:426650,fgts:127650,gor:817650,svc:478400,dem:324300,hon:543000,alug:400000,st:958000,cons:166000,mhl:155250,maq:100000,cnt:63000,out:103500,taxadm:284050,desc:95450,tar:12650,jur:8050,irpj:42550,csll:39934},
+  conservador:{fat:9180000,dev:162000,icms:303300,cofins:580500,pis:126000,cmv:2215800,dep:1710,sal:690300,'13f':343800,inss:333900,fgts:99900,gor:639900,svc:374400,dem:253800,hon:543000,alug:400000,st:958000,cons:166000,mhl:121500,maq:100000,cnt:63000,out:81000,taxadm:222300,desc:74700,tar:9900,jur:6300,irpj:33300,csll:31253},
+  semhon:{fat:10200000,dev:180000,icms:337000,cofins:645000,pis:140000,cmv:2462000,dep:1710,sal:767000,'13f':382000,inss:371000,fgts:111000,gor:711000,svc:416000,dem:282000,hon:0,alug:400000,st:958000,cons:166000,mhl:135000,maq:100000,cnt:63000,out:90000,taxadm:247000,desc:83000,tar:11000,jur:7000,irpj:37000,csll:34726}
+};
+
+function sc(op,sname,btn){
+  const bar=btn.closest('.sc-bar');
+  bar.querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');
+  if(sname==='custom')return;
+  const d=scJK25[sname];if(!d||op!=='jk25')return;
+  Object.entries(d).forEach(([k,v])=>{const el=document.getElementById('jk25-'+k);if(el)el.textContent=Math.round(v).toLocaleString('pt-BR');});
+  updJK25();
+}
+function rst(op){if(op==='jk25'){const bar=document.querySelector('#page-jk25 .sc-bar');if(bar){bar.querySelectorAll('.sc-btn').forEach((b,i)=>{b.classList.remove('on');if(i===0)b.classList.add('on');});sc('jk25','real',bar.querySelector('.sc-btn'));}}};
+
+// Simulator
+function sim(){
+  const g=id=>parseFloat(document.getElementById(id).value);
+  const sv=(id,val)=>{const e=document.getElementById(id);if(e)e.textContent=val;};
+  const jkFg=g('s-jk-fat')/100,jkHr=g('s-jk-hon')/100,jkCmv=g('s-jk-cmv')/100,jkPess=g('s-jk-pess')/100,jkFin=g('s-jk-fin')/100;
+  sv('s-jk-fat-v',(jkFg>=0?'+':'')+(jkFg*100).toFixed(0)+'%');
+  sv('s-jk-hon-v','-'+(jkHr*100).toFixed(0)+'%');
+  sv('s-jk-cmv-v',(jkCmv>=0?'+':'')+(jkCmv*100).toFixed(0)+' pp');
+  sv('s-jk-pess-v',(jkPess>=0?'+':'')+(jkPess*100).toFixed(0)+' pp');
+  sv('s-jk-fin-v','-'+(jkFin*100).toFixed(0)+'%');
+  const jkFat=10200000*(1+jkFg),jkRl=jkFat*0.872;
+  const jkRes=jkRl-jkFat*(0.241+jkCmv)-jkFat*(0.298+jkPess)-543000*(1-jkHr)-1912000-348000*(1-jkFin)-71726;
+  const cFg=g('s-c-fat')/100,cCmv=g('s-c-cmv')/100,cOp=g('s-c-op')/100,cIr=g('s-c-ir')/100;
+  sv('s-c-fat-v',(cFg>=0?'+':'')+(cFg*100).toFixed(0)+'%');sv('s-c-cmv-v',(cCmv>=0?'+':'')+(cCmv*100).toFixed(0)+' pp');sv('s-c-op-v',(cOp>=0?'+':'')+(cOp*100).toFixed(0)+'%');sv('s-c-ir-v',(cIr>=0?'+':'')+(cIr*100).toFixed(0)+'%');
+  const cFat=2316343*(1+cFg),cRes=cFat*0.888-cFat*(0.204+cCmv)-(614000+380000+254935)*(1+cOp)-73485*(1+cIr);
+  const ecFg=g('s-ec-fat')/100,ecCmv=g('s-ec-cmv')/100,ecCmo=g('s-ec-cmo')/100,ecFix=g('s-ec-fix')/100,ecFin=g('s-ec-fin')/100;
+  sv('s-ec-fat-v',(ecFg>=0?'+':'')+(ecFg*100).toFixed(0)+'%');sv('s-ec-cmv-v',(ecCmv>=0?'+':'')+(ecCmv*100).toFixed(0)+' pp');sv('s-ec-cmo-v',(ecCmo>=0?'+':'')+(ecCmo*100).toFixed(0)+' pp');sv('s-ec-fix-v','-'+(ecFix*100).toFixed(0)+'%');sv('s-ec-fin-v','-'+(ecFin*100).toFixed(0)+'%');
+  const ecFat=4207265*(1+ecFg),ecRes=ecFat*0.933-ecFat*(0.311+ecCmv)-ecFat*(0.365+ecCmo)-(580400)*(1-ecFix)-ecFat*0.127-276077*(1-ecFin)-17048;
+  const grp=jkRes+cRes+ecRes;
+  const setK=(id,val,did,base)=>{const e=document.getElementById(id),de=document.getElementById(did);if(!e)return;const cls=val>=0?'pos':'neg';e.className='sk-v '+(id==='sim-grp'?'gold':cls);e.textContent=(val>=0?'+':'−')+'R$ '+fmtBR(Math.abs(val));if(de){const d=val-base;de.textContent='Δ '+(d>=0?'+':'−')+fmtBR(Math.abs(d));}};
+  setK('sim-jk',jkRes,'sim-jk-d',519564);setK('sim-c',cRes,'sim-c-d',212918);setK('sim-ec',ecRes,'sim-ec-d',-112025);setK('sim-grp',grp,'sim-grp-d',620457);
+  const grpFat=jkFat+cFat*0.888+ecFat*0.933;
+  document.getElementById('sim-grp-d').textContent='Margem '+(grp/grpFat*100).toFixed(1)+'%';
+}
+</script>
+</body>
+</html>
